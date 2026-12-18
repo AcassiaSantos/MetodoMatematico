@@ -1,0 +1,219 @@
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using MetodoMatematico.API.Data;
+using MetodoMatematico.API.Models;
+using MetodoMatematico.API.Repositories;
+using MetodoMatematico.API.Services;
+using System.Security.Claims;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// CONEXÃO COM MYSQL
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySQL(connectionString!));
+
+// REPOSITÓRIOS
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+// SERVIÇOS
+builder.Services.AddScoped<ConteudoService>();
+builder.Services.AddScoped<VideoAulaService>();
+builder.Services.AddScoped<SimuladoService>();
+builder.Services.AddScoped<QuestaoService>();
+builder.Services.AddScoped<DuvidaService>();
+builder.Services.AddScoped<JogoService>();
+builder.Services.AddScoped<CorrecaoSimuladoService>();
+builder.Services.AddScoped<TokenService>();
+
+// CONFIGURAÇÃO JWT
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Chave JWT não configurada.");
+
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+builder.Services.AddAuthentication(
+    JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey))
+        };
+
+        // VERIFICA SE A CONTA CONTINUA ATIVA
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var usuario = context.Principal;
+
+                var perfil = usuario?.FindFirst(ClaimTypes.Role)?.Value;
+
+                var idUsuario = usuario?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(idUsuario, out int id))
+                {
+                    context.Fail("Identificação do usuário inválida.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices
+                    .GetRequiredService<AppDbContext>();
+
+                bool ativo;
+
+                switch (perfil)
+                {
+                    case "Aluno":
+                        ativo = await db.Alunos
+                            .AnyAsync(a => a.Id == id && a.Ativo);
+                        break;
+
+                    case "Monitor":
+                        ativo = await db.Monitores
+                            .AnyAsync(m => m.Id == id && m.Ativo);
+                        break;
+
+                    case "Administrador":
+                        ativo = await db.Administradores
+                            .AnyAsync(a => a.Id == id && a.Ativo);
+                        break;
+
+                    default:
+                        context.Fail("Perfil de usuário inválido.");
+                        return;
+                }
+
+                if (!ativo)
+                {
+                    context.Fail("Conta suspensa ou desativada.");
+                }
+            }
+        };
+    });
+
+// AUTORIZAÇÃO
+builder.Services.AddAuthorization();
+
+// CONTROLLERS
+builder.Services.AddControllers();
+
+// OPENAPI
+builder.Services.AddOpenApi();
+
+// SWAGGER COM JWT
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "Digite Bearer, espaço e o token JWT.",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
+
+// CONSTRUÇÃO DA APLICAÇÃO
+var app = builder.Build();
+
+// CRIAÇÃO DO PRIMEIRO ADMINISTRADOR
+var adminEmail = app.Configuration["Admin:Email"];
+var adminNome = app.Configuration["Admin:Nome"];
+var adminSenha = app.Configuration["Admin:Senha"];
+
+if (!string.IsNullOrWhiteSpace(adminEmail) &&
+    !string.IsNullOrWhiteSpace(adminNome) &&
+    !string.IsNullOrWhiteSpace(adminSenha))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    var administradorExistente = await context.Administradores
+        .FirstOrDefaultAsync(a => a.Email == adminEmail);
+
+    if (administradorExistente == null)
+    {
+        var administrador = new Administrador
+        {
+            Nome = adminNome,
+            Email = adminEmail,
+            Ativo = true,
+            DataCriacao = DateTime.UtcNow
+        };
+
+        var hasher = new PasswordHasher<Administrador>();
+
+        administrador.SenhaHash = hasher.HashPassword(
+            administrador,
+            adminSenha
+        );
+
+        context.Administradores.Add(administrador);
+
+        await context.SaveChangesAsync();
+
+        Console.WriteLine("Administrador inicial criado com sucesso!");
+    }
+    else
+    {
+        Console.WriteLine("Administrador inicial já cadastrado.");
+    }
+}
+else
+{
+    Console.WriteLine(
+        "Administrador inicial não configurado. Verifique os User Secrets."
+    );
+}
+
+// SWAGGER
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+// MIDDLEWARES
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+// ROTAS
+app.MapControllers();
+
+app.Run();
