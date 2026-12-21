@@ -1,0 +1,69 @@
+<div class="dashboard">
+  <aside class="sidebar">
+    <h2>π Método Matemático</h2>
+    <p>ÁREA DO ALUNO</p>
+
+    <a routerLink="/painel-aluno" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Início</a>
+    <a routerLink="/conteudos">Quero aprender</a>
+    <a routerLink="/videoaulas">Videoaulas</a>
+    <a routerLink="/simulados">Provas e simulados</a>
+    <a routerLink="/duvidas">Minhas dúvidas</a>
+    <a routerLink="/jogos">Jogos educativos</a>
+
+    <button type="button" (click)="sair()">Sair</button>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div>
+        <span>ESPAÇO DO ESTUDANTE</span>
+        <h1>Olá, {{ alunoNome }}!</h1>
+        <p>Que bom ter você aqui. Vamos aprender matemática?</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2>Aprenda. Pratique. Evolua.</h2>
+      <p>Seu aprendizado começa com um novo passo todos os dias.</p>
+    </section>
+
+    <h2 class="section-title">O que vamos estudar hoje?</h2>
+
+    <section class="cards">
+      <article class="card">
+        <div class="emoji">📚</div>
+        <h3>Quero aprender</h3>
+        <p>Estude conteúdos escritos preparados pelos monitores.</p>
+        <a routerLink="/conteudos">Acessar conteúdos →</a>
+      </article>
+
+      <article class="card">
+        <div class="emoji">🎥</div>
+        <h3>Videoaulas</h3>
+        <p>Aprenda com explicações em vídeo.</p>
+        <a routerLink="/videoaulas">Assistir aulas →</a>
+      </article>
+
+      <article class="card">
+        <div class="emoji">📝</div>
+        <h3>Provas e simulados</h3>
+        <p>Teste seus conhecimentos e envie suas respostas.</p>
+        <a routerLink="/simulados">Começar →</a>
+      </article>
+
+      <article class="card">
+        <div class="emoji">💬</div>
+        <h3>Tire suas dúvidas</h3>
+        <p>Envie perguntas para os monitores.</p>
+        <a routerLink="/duvidas">Enviar dúvida →</a>
+      </article>
+
+      <article class="card">
+        <div class="emoji">🎮</div>
+        <h3>Jogos educativos</h3>
+        <p>Pratique matemática de maneira divertida.</p>
+        <a routerLink="/jogos">Jogar agora →</a>
+      </article>
+    </section>
+  </main>
+</div>

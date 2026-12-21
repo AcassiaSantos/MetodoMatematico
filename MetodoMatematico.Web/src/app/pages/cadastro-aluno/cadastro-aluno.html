@@ -1,0 +1,99 @@
+<div class="register-page">
+
+  <a class="back-link" routerLink="/login-aluno">
+    ← Voltar ao login
+  </a>
+
+  <div class="register-container">
+
+    <div class="register-brand">
+      <div class="brand-icon">π</div>
+      <h1>Método <strong>Matemático</strong></h1>
+      <p>Aprenda. Pratique. Evolua.</p>
+    </div>
+
+    <div class="register-card">
+
+      <span class="eyebrow">ÁREA DO ESTUDANTE</span>
+
+      <h2>Crie sua conta!</h2>
+
+      <p class="description">
+        Preencha seus dados para começar a aprender.
+      </p>
+
+      <form (ngSubmit)="cadastrar()">
+
+        <label for="nome">Nome completo</label>
+        <input
+          id="nome"
+          type="text"
+          name="nome"
+          placeholder="Digite seu nome completo"
+          [(ngModel)]="nome"
+          required
+        />
+
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Digite seu Gmail"
+          [(ngModel)]="email"
+          required
+        />
+
+        <label for="senha">Senha</label>
+        <input
+          id="senha"
+          type="password"
+          name="senha"
+          placeholder="Crie uma senha"
+          [(ngModel)]="senha"
+          required
+        />
+
+        <label for="confirmarSenha">Confirmar senha</label>
+        <input
+          id="confirmarSenha"
+          type="password"
+          name="confirmarSenha"
+          placeholder="Digite a senha novamente"
+          [(ngModel)]="confirmarSenha"
+          required
+        />
+
+        <label class="terms">
+          <input
+            type="checkbox"
+            name="aceitouTermos"
+            [(ngModel)]="aceitouTermos"
+          />
+
+          <span>
+            Li e aceito os termos de responsabilidade e a
+            política de privacidade e proteção de dados (LGPD).
+          </span>
+        </label>
+
+        <button type="submit">
+          Criar minha conta
+        </button>
+
+      </form>
+
+      <p class="login-link">
+        Já possui uma conta?
+        <a routerLink="/login-aluno">Faça login</a>
+      </p>
+
+    </div>
+
+    <p class="footer-text">
+      Seu futuro começa com conhecimento.
+    </p>
+
+  </div>
+
+</div>

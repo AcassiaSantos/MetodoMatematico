@@ -1,0 +1,68 @@
+
+<main class="pagina">
+
+  <a routerLink="/painel-monitor">← Voltar ao painel</a>
+
+  <h1>Publicar videoaula</h1>
+
+  <p>Escolha um vídeo do seu computador e compartilhe seu conhecimento.</p>
+
+  <form (ngSubmit)="publicar()">
+
+    <label>Título da videoaula</label>
+    <input
+      type="text"
+      name="titulo"
+      [(ngModel)]="titulo"
+      placeholder="Ex.: Introdução às frações"
+      required
+    >
+
+    <label>Matéria</label>
+    <input
+      type="text"
+      name="materia"
+      [(ngModel)]="materia"
+      placeholder="Ex.: Matemática"
+    >
+
+    <label>Assunto</label>
+    <input
+      type="text"
+      name="assunto"
+      [(ngModel)]="assunto"
+      placeholder="Ex.: Frações"
+    >
+
+    <label>Escolha seu vídeo</label>
+
+    <input
+      type="file"
+      accept="video/mp4,video/webm,video/quicktime,video/x-msvideo"
+      (change)="selecionarVideo($event)"
+      required
+    >
+
+    @if (arquivoVideo) {
+      <p>Vídeo selecionado: {{ arquivoVideo.name }}</p>
+    }
+
+    @if (videoPreview) {
+      <div class="preview">
+        <h3>Prévia do vídeo</h3>
+
+        <video
+          [src]="videoPreview"
+          controls
+          width="100%">
+        </video>
+      </div>
+    }
+
+    <button type="submit" [disabled]="carregando">
+      {{ carregando ? 'Enviando vídeo...' : 'Publicar videoaula' }}
+    </button>
+
+  </form>
+
+</main>

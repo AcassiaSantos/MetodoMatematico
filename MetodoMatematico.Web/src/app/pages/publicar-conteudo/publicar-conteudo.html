@@ -1,0 +1,22 @@
+
+<main class="pagina">
+  <a routerLink="/painel-monitor">← Voltar ao painel</a>
+  <h1>Publicar conteúdo escrito</h1>
+  <p>Compartilhe conhecimento com os alunos.</p>
+
+  <form (ngSubmit)="publicar()">
+    <label>Título</label>
+    <input name="titulo" [(ngModel)]="titulo" required>
+
+    <label>Disciplina</label>
+    <input name="disciplina" [(ngModel)]="disciplina" placeholder="Ex.: Matemática" required>
+
+    <label>Descrição</label>
+    <input name="descricao" [(ngModel)]="descricao">
+
+    <label>Conteúdo</label>
+    <textarea name="conteudo" [(ngModel)]="conteudo" required></textarea>
+
+    <button type="submit">Publicar conteúdo</button>
+  </form>
+</main>

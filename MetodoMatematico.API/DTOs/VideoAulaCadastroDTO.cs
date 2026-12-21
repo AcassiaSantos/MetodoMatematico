@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MetodoMatematico.API.DTOs
 {
@@ -10,9 +9,7 @@ namespace MetodoMatematico.API.DTOs
         public string Titulo { get; set; } = string.Empty;
 
         [Required]
-        [Url]
-        [MaxLength(500)]
-        public string UrlVideo { get; set; } = string.Empty;
+        public IFormFile? ArquivoVideo { get; set; }
 
         [MaxLength(100)]
         public string? Materia { get; set; }
@@ -20,7 +17,6 @@ namespace MetodoMatematico.API.DTOs
         [MaxLength(100)]
         public string? Assunto { get; set; }
 
-        [Required]
         public int MonitorId { get; set; }
     }
 }

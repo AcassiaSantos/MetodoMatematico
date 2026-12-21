@@ -1,0 +1,11 @@
+
+<main class="pagina">
+  <a routerLink="/painel-aluno">← Voltar ao painel</a>
+  <h1>Jogos matemáticos</h1>
+  <p>Aprenda brincando e pratique suas habilidades.</p>
+  <section class="lista">
+    @for (jogo of jogos; track jogo) {
+      <article><h2>{{ jogo }}</h2><p>Desafie seus conhecimentos matemáticos.</p><button>Jogar</button></article>
+    }
+  </section>
+</main>

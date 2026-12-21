@@ -1,0 +1,17 @@
+
+<main class="pagina">
+  <a routerLink="/painel-monitor">← Voltar ao painel</a>
+  <h1>Dúvidas dos alunos</h1>
+  <p>Consulte as perguntas e ajude os estudantes.</p>
+
+  <section class="duvida">
+    <h2>Caixa de dúvidas</h2>
+    <p>As perguntas dos alunos aparecerão aqui após a conexão com a API.</p>
+
+    <label>Resposta</label>
+    <textarea [(ngModel)]="resposta" name="resposta"
+      placeholder="Escreva sua explicação..."></textarea>
+
+    <button (click)="responder()">Enviar resposta</button>
+  </section>
+</main>

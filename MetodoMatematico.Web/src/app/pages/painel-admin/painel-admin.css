@@ -1,0 +1,185 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.admin-container {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f3fa;
+  color: #29233d;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #24163f;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 35px;
+}
+
+.menu-title {
+  color: #c3b5df;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.sidebar a {
+  color: #eee8fa;
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 9px;
+}
+
+.sidebar a:hover {
+  background: #49316f;
+}
+
+.logout {
+  margin-top: auto;
+  padding: 13px;
+  border: 1px solid #a98bd5;
+  border-radius: 9px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+.content {
+  flex: 1;
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.subtitle {
+  color: #8158b8;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+h1 {
+  margin: 10px 0;
+  font-size: 30px;
+}
+
+header p,
+.management p {
+  color: #777187;
+}
+
+.admin-badge {
+  padding: 12px 18px;
+  background: #e8ddf7;
+  color: #65419a;
+  border-radius: 30px;
+  font-weight: bold;
+}
+
+.welcome {
+  padding: 30px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(120deg, #56338c, #a15bba);
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  margin-top: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card,
+.management {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #2613440d;
+}
+
+.card span {
+  color: #9566bd;
+  font-weight: bold;
+}
+
+.card h3 {
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: #777187;
+  line-height: 1.6;
+}
+
+.card a {
+  display: inline-block;
+  margin-top: 10px;
+  color: #7045a5;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.management {
+  margin-bottom: 20px;
+  scroll-margin-top: 20px;
+}
+
+.notice {
+  padding: 12px;
+  background: #f3eef9;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 850px) {
+  .admin-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+
+  .logout {
+    margin-top: 10px;
+  }
+
+  .content {
+    padding: 25px 18px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,72 @@
+
+<div class="admin-container">
+  <aside class="sidebar">
+    <div class="logo">π Método Matemático</div>
+
+    <p class="menu-title">ADMINISTRAÇÃO</p>
+
+    <a href="#inicio">Visão geral</a>
+    <a href="#alunos">Gerenciar alunos</a>
+    <a href="#monitores">Gerenciar monitores</a>
+    <a href="#seguranca">Segurança</a>
+
+    <button class="logout" (click)="sair()">Sair da plataforma</button>
+  </aside>
+
+  <main class="content">
+    <header>
+      <div>
+        <span class="subtitle">ÁREA ADMINISTRATIVA</span>
+        <h1>Painel do administrador</h1>
+        <p>Gerencie os usuários da plataforma.</p>
+      </div>
+      <div class="admin-badge">Administrador</div>
+    </header>
+
+    <section id="inicio" class="welcome">
+      <h2>Bem-vindo à administração!</h2>
+      <p>Controle os cadastros e acompanhe a organização do Método Matemático.</p>
+    </section>
+
+    <section class="cards">
+      <article class="card">
+        <span>01</span>
+        <h3>Alunos</h3>
+        <p>Consulte e gerencie os perfis dos estudantes cadastrados.</p>
+        <a href="#alunos">Gerenciar alunos →</a>
+      </article>
+
+      <article class="card">
+        <span>02</span>
+        <h3>Monitores</h3>
+        <p>Consulte e gerencie os perfis dos monitores.</p>
+        <a href="#monitores">Gerenciar monitores →</a>
+      </article>
+
+      <article class="card">
+        <span>03</span>
+        <h3>Segurança</h3>
+        <p>Acompanhe suspensões e controle o acesso à plataforma.</p>
+        <a href="#seguranca">Ver controles →</a>
+      </article>
+    </section>
+
+    <section id="alunos" class="management">
+      <h2>Gerenciamento de alunos</h2>
+      <p>Consulte os alunos cadastrados, suspenda ou reative acessos.</p>
+      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
+    </section>
+
+    <section id="monitores" class="management">
+      <h2>Gerenciamento de monitores</h2>
+      <p>Consulte os monitores cadastrados e gerencie suas permissões.</p>
+      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
+    </section>
+
+    <section id="seguranca" class="management">
+      <h2>Segurança e controle</h2>
+      <p>Suspensões devem registrar o motivo e a data da alteração.</p>
+      <p class="notice">As ações administrativas serão conectadas à API.</p>
+    </section>
+  </main>
+</div>

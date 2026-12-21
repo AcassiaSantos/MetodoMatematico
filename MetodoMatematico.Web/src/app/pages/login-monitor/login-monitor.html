@@ -1,0 +1,71 @@
+
+<div class="login-page">
+
+  <a class="back-link" routerLink="/">
+    ← Voltar ao início
+  </a>
+
+  <div class="login-container">
+
+    <div class="login-brand">
+      <div class="brand-icon">π</div>
+
+      <h1>Método <strong>Matemático</strong></h1>
+
+      <p>Aprenda. Pratique. Evolua.</p>
+    </div>
+
+    <div class="login-card">
+
+      <span class="eyebrow">ÁREA DO MONITOR</span>
+
+      <h2>Bem-vindo, monitor!</h2>
+
+      <p class="description">
+        Entre na sua conta para compartilhar conhecimentos.
+      </p>
+
+      <form (ngSubmit)="entrar()">
+
+        <label for="email">E-mail</label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Digite seu e-mail"
+          [(ngModel)]="email"
+          required
+        />
+
+        <label for="senha">Senha</label>
+
+        <input
+          id="senha"
+          type="password"
+          name="senha"
+          placeholder="Digite sua senha"
+          [(ngModel)]="senha"
+          required
+        />
+
+        <button type="submit">
+          Entrar na área do monitor
+        </button>
+
+      </form>
+
+      <p class="register">
+        Ainda não possui cadastro?
+        <a routerLink="/cadastro-monitor">Cadastre-se</a>
+      </p>
+
+    </div>
+
+    <p class="footer-text">
+      Compartilhe conhecimento e transforme o aprendizado.
+    </p>
+
+  </div>
+
+</div>

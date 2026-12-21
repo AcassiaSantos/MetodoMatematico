@@ -21,8 +21,10 @@ namespace MetodoMatematico.API.Controllers
         // CADASTRAR VIDEOAULA - SOMENTE MONITOR
         [Authorize(Roles = "Monitor")]
         [HttpPost]
+        [RequestSizeLimit(524288000)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 524288000)]
         public async Task<IActionResult> Criar(
-            [FromBody] VideoAulaCadastroDTO dto)
+            [FromForm] VideoAulaCadastroDTO dto)
         {
             var usuarioId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
