@@ -1,0 +1,11 @@
+
+<main class="pagina">
+  <a routerLink="/painel-aluno">← Voltar ao painel</a>
+  <h1>Provas e simulados</h1>
+  <p>Pratique seus conhecimentos e acompanhe sua evolução.</p>
+  <section class="lista">
+    @for (simulado of simulados; track simulado) {
+      <article><h2>{{ simulado }}</h2><p>Responda às questões e envie para correção do professor.</p><button>Iniciar simulado</button></article>
+    }
+  </section>
+</main>

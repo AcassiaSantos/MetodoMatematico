@@ -1,0 +1,50 @@
+
+<main class="pagina">
+  <a routerLink="/painel-aluno">← Voltar ao painel</a>
+
+  <h1>Quero aprender</h1>
+  <p>Explore conteúdos escritos e aprenda matemática no seu ritmo.</p>
+
+  <input
+    type="search"
+    placeholder="Pesquisar conteúdo ou assunto..."
+    [(ngModel)]="busca"
+  >
+
+  @if (carregando) {
+    <p>Carregando conteúdos...</p>
+  }
+
+  @if (mensagemErro) {
+    <p>{{ mensagemErro }}</p>
+    <button type="button" (click)="carregarConteudos()">Tentar novamente</button>
+  }
+
+  @if (!carregando && !mensagemErro) {
+    <section class="lista">
+
+      @for (conteudo of conteudosFiltrados; track conteudo.id ?? conteudo.Id ?? $index) {
+        <article>
+          <h2>
+            {{ conteudo.titulo || conteudo.Titulo || conteudo.assunto || conteudo.Assunto || 'Conteúdo de matemática' }}
+          </h2>
+
+          <p>
+            {{ conteudo.descricao || conteudo.Descricao || conteudo.resumo || conteudo.Resumo || 'Conteúdo educativo preparado pelos monitores.' }}
+          </p>
+
+          <details>
+            <summary>Estudar conteúdo</summary>
+
+            <p>
+              {{ conteudo.texto || conteudo.Texto || conteudo.conteudo || conteudo.Conteudo || conteudo.descricao || conteudo.Descricao || 'Este conteúdo ainda não possui texto disponível.' }}
+            </p>
+          </details>
+        </article>
+      } @empty {
+        <p>Nenhum conteúdo encontrado.</p>
+      }
+
+    </section>
+  }
+</main>

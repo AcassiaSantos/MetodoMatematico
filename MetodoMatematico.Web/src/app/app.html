@@ -1,0 +1,168 @@
+@if (isHome()) {
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    <span class="brand-icon">π</span>
+    <span>Método <strong>Matemático</strong></span>
+  </a>
+
+  <nav class="menu">
+    <a href="#inicio">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#acesso">Acesso</a>
+  </nav>
+
+  <a class="button button-outline" routerLink="/login-aluno">
+    Entrar
+  </a>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-content">
+      <span class="eyebrow">APRENDA • PRATIQUE • EVOLUA</span>
+
+      <h1>
+        A matemática pode ser
+        <span>mais simples</span>
+        do que você imagina.
+      </h1>
+
+      <p>
+        Aprenda no seu ritmo com conteúdos explicativos,
+        videoaulas, simulados e o apoio de monitores.
+      </p>
+
+      <div class="hero-actions">
+        <a class="button button-primary" routerLink="/login-aluno">
+          Começar a aprender
+        </a>
+
+        <a class="button button-light" href="#recursos">
+          Conhecer a plataforma
+        </a>
+      </div>
+
+      <div class="hero-note">
+        <span class="note-check">✓</span>
+        Aprendizado, prática e evolução em um só lugar.
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="art-circle"></div>
+
+      <div class="math-card card-one">
+        <span>Área do círculo</span>
+        <strong>A = π · r²</strong>
+      </div>
+
+      <div class="math-card card-two">
+        <span>Equação</span>
+        <strong>x² + y² = z²</strong>
+      </div>
+
+      <div class="math-symbol symbol-one">+</div>
+      <div class="math-symbol symbol-two">÷</div>
+      <div class="math-symbol symbol-three">π</div>
+
+      <div class="math-center">
+        <span>∑</span>
+        <strong>Matemática</strong>
+        <small>Conhecimento que transforma</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="sobre">
+    <span class="eyebrow">NOSSA PROPOSTA</span>
+
+    <h2>Seu caminho para aprender matemática com confiança.</h2>
+
+    <p>
+      O Método Matemático é uma plataforma educacional que reúne
+      explicações, aulas, exercícios e acompanhamento para tornar
+      o estudo mais acessível e organizado.
+    </p>
+  </section>
+
+  <section class="features" id="recursos">
+    <div class="section-heading">
+      <span class="eyebrow">APRENDA DO SEU JEITO</span>
+      <h2>Explore os recursos da plataforma</h2>
+      <p>Estude, pratique e acompanhe seu desenvolvimento.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-icon blue">▤</span>
+        <h3>Conteúdos escritos</h3>
+        <p>Explicações organizadas para estudar cada assunto no seu ritmo.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon pink">▶</span>
+        <h3>Videoaulas</h3>
+        <p>Aulas preparadas por monitores para facilitar seu aprendizado.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon purple">✓</span>
+        <h3>Simulados</h3>
+        <p>Pratique seus conhecimentos e acompanhe seus resultados.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon pink">?</span>
+        <h3>Tire suas dúvidas</h3>
+        <p>Envie perguntas e receba orientações dos monitores.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon blue">★</span>
+        <h3>Jogos educativos</h3>
+        <p>Aprenda matemática de forma dinâmica e divertida.</p>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-icon purple">↗</span>
+        <h3>Acompanhe sua evolução</h3>
+        <p>Consulte seu histórico e veja seu progresso nos estudos.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="access" id="acesso">
+    <span class="eyebrow">FAÇA PARTE</span>
+
+    <h2>Escolha como deseja acessar a plataforma.</h2>
+
+    <p>Entre na sua conta ou faça seu cadastro para começar.</p>
+
+    <div class="access-actions">
+      <a class="button button-primary" routerLink="/login-aluno">
+        Sou aluno
+      </a>
+
+      <a class="button button-outline" routerLink="/login-monitor">
+        Sou monitor
+      </a>
+    </div>
+
+    <small>O acesso administrativo é restrito.</small>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="brand footer-brand" routerLink="/">
+    <span class="brand-icon">π</span>
+    <span>Método <strong>Matemático</strong></span>
+  </a>
+
+  <p>Aprenda. Pratique. Evolua.</p>
+
+  <small>© 2026 Método Matemático. Todos os direitos reservados.</small>
+</footer>
+}
+
+<router-outlet></router-outlet>

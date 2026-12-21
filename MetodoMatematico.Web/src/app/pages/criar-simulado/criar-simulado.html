@@ -1,0 +1,22 @@
+
+<main class="pagina">
+  <a routerLink="/painel-monitor">← Voltar ao painel</a>
+  <h1>Criar simulado</h1>
+  <p>Prepare avaliações para os estudantes.</p>
+
+  <form (ngSubmit)="criar()">
+    <label>Nome do simulado</label>
+    <input name="titulo" [(ngModel)]="titulo" required>
+
+    <label>Disciplina</label>
+    <input name="disciplina" [(ngModel)]="disciplina" required>
+
+    <label>Descrição</label>
+    <textarea name="descricao" [(ngModel)]="descricao"></textarea>
+
+    <label>Tempo de duração (minutos)</label>
+    <input type="number" name="tempo" [(ngModel)]="tempo" min="1">
+
+    <button type="submit">Criar simulado</button>
+  </form>
+</main>

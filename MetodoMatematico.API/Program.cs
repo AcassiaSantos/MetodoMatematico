@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -19,6 +20,23 @@ var connectionString = builder.Configuration
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySQL(connectionString!));
+
+// PERMITIR ENVIO DE VÍDEOS
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 524288000;
+});
+
+// CORS - COMUNICAÇÃO COM ANGULAR
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Angular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 // REPOSITÓRIOS
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -58,7 +76,7 @@ builder.Services.AddAuthentication(
                 Encoding.UTF8.GetBytes(jwtKey))
         };
 
-        // VERIFICA SE A CONTA CONTINUA ATIVA
+        // VERIFICAR SE A CONTA CONTINUA ATIVA
         options.Events = new JwtBearerEvents
         {
             OnTokenValidated = async context =>
@@ -104,9 +122,7 @@ builder.Services.AddAuthentication(
                 }
 
                 if (!ativo)
-                {
                     context.Fail("Conta suspensa ou desativada.");
-                }
             }
         };
     });
@@ -120,7 +136,7 @@ builder.Services.AddControllers();
 // OPENAPI
 builder.Services.AddOpenApi();
 
-// SWAGGER COM JWT
+// SWAGGER
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -208,6 +224,10 @@ if (app.Environment.IsDevelopment())
 
 // MIDDLEWARES
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseCors("Angular");
 
 app.UseAuthentication();
 

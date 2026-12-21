@@ -1,0 +1,171 @@
+
+:host {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+.register-page {
+  min-height: 100vh;
+  padding: 30px 7%;
+  background: linear-gradient(135deg, #fceefa, #eef3ff, #f3eaff);
+}
+
+.back-link {
+  color: #512b81;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.register-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 25px auto;
+  text-align: center;
+}
+
+.register-brand {
+  margin-bottom: 25px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+  border-radius: 18px;
+  background: #e85aa7;
+  color: white;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.register-brand h1 {
+  margin: 12px 0 5px;
+  color: #512b81;
+  font-size: 25px;
+}
+
+.register-brand p {
+  color: #8b6ba9;
+  font-size: 13px;
+}
+
+.register-card {
+  padding: 35px 32px;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 15px 45px #512b8118;
+  text-align: left;
+}
+
+.eyebrow {
+  color: #e85aa7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.register-card h2 {
+  margin: 12px 0 5px;
+  color: #512b81;
+  font-size: 27px;
+}
+
+.description {
+  margin-bottom: 22px;
+  color: #8290a5;
+  font-size: 13px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  margin: 12px 0 7px;
+  color: #512b81;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  height: 47px;
+  padding: 0 14px;
+  border: 1px solid #e5d9f2;
+  border-radius: 9px;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+input:focus {
+  border-color: #e85aa7;
+  box-shadow: 0 0 0 3px #e85aa71c;
+}
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  color: #68758b;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.terms input {
+  margin-top: 3px;
+  accent-color: #e85aa7;
+}
+
+button {
+  height: 50px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #512b81, #3563d9);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .9;
+}
+
+.login-link {
+  margin-top: 23px;
+  color: #8290a5;
+  text-align: center;
+  font-size: 12px;
+}
+
+.login-link a {
+  color: #e85aa7;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-text {
+  margin-top: 22px;
+  color: #8b6ba9;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 28px 20px;
+  }
+
+  .register-card h2 {
+    font-size: 23px;
+  }
+}

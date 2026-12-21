@@ -1,0 +1,110 @@
+
+<div class="register-page">
+
+  <a class="back-link" routerLink="/login-monitor">
+    ← Voltar ao login
+  </a>
+
+  <div class="register-container">
+
+    <div class="register-brand">
+      <div class="brand-icon">π</div>
+      <h1>Método <strong>Matemático</strong></h1>
+      <p>Aprenda. Pratique. Evolua.</p>
+    </div>
+
+    <div class="register-card">
+
+      <span class="eyebrow">ÁREA DO MONITOR</span>
+
+      <h2>Faça parte da equipe!</h2>
+
+      <p class="description">
+        Cadastre-se para compartilhar conhecimento e ajudar estudantes.
+      </p>
+
+      <form (ngSubmit)="cadastrar()">
+
+        <label for="nome">Nome completo</label>
+        <input
+          id="nome"
+          type="text"
+          name="nome"
+          placeholder="Digite seu nome completo"
+          [(ngModel)]="nome"
+          required
+        />
+
+        <label for="celular">Celular</label>
+        <input
+          id="celular"
+          type="tel"
+          name="celular"
+          placeholder="(00) 00000-0000"
+          [(ngModel)]="celular"
+          required
+        />
+
+        <label for="email">E-mail</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="Digite seu Gmail"
+          [(ngModel)]="email"
+          required
+        />
+
+        <label for="senha">Senha</label>
+        <input
+          id="senha"
+          type="password"
+          name="senha"
+          placeholder="Crie uma senha"
+          [(ngModel)]="senha"
+          required
+        />
+
+        <label for="confirmarSenha">Confirmar senha</label>
+        <input
+          id="confirmarSenha"
+          type="password"
+          name="confirmarSenha"
+          placeholder="Digite a senha novamente"
+          [(ngModel)]="confirmarSenha"
+          required
+        />
+
+        <label class="terms">
+          <input
+            type="checkbox"
+            name="aceitouTermos"
+            [(ngModel)]="aceitouTermos"
+          />
+
+          <span>
+            Li e aceito os termos de responsabilidade e a
+            política de privacidade e proteção de dados (LGPD).
+          </span>
+        </label>
+
+        <button type="submit">
+          Criar minha conta
+        </button>
+
+      </form>
+
+      <p class="login-link">
+        Já possui uma conta?
+        <a routerLink="/login-monitor">Faça login</a>
+      </p>
+
+    </div>
+
+    <p class="footer-text">
+      Seu conhecimento transforma vidas.
+    </p>
+
+  </div>
+
+</div>

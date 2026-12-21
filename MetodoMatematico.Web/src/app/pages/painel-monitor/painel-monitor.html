@@ -1,0 +1,62 @@
+
+<div class="dashboard">
+  <aside class="sidebar">
+    <h2>π Método Matemático</h2>
+    <p>ÁREA DO MONITOR</p>
+
+    <a routerLink="/painel-monitor">Início</a>
+    <a href="#conteudos">Conteúdos escritos</a>
+    <a href="#videoaulas">Videoaulas</a>
+    <a href="#simulados">Simulados</a>
+    <a href="#duvidas">Dúvidas dos alunos</a>
+
+    <button (click)="sair()">Sair</button>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div>
+        <span>ESPAÇO DO MONITOR</span>
+        <h1>Olá, {{ monitorNome }}!</h1>
+        <p>Compartilhe conhecimento e ajude os alunos a evoluir.</p>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2>Vamos ensinar!</h2>
+      <p>Seu conhecimento pode transformar o aprendizado de muitos estudantes.</p>
+    </section>
+
+    <h2 class="section-title">Área de trabalho</h2>
+
+    <section class="cards">
+      <article class="card" id="conteudos">
+        <div class="emoji">📚</div>
+        <h3>Conteúdos escritos</h3>
+        <p>Prepare e publique materiais de matemática.</p>
+        <a routerLink="/publicar-conteudo" class="botao">Publicar conteúdo</a>
+      </article>
+
+      <article class="card" id="videoaulas">
+        <div class="emoji">🎥</div>
+        <h3>Videoaulas</h3>
+        <p>Compartilhe aulas em vídeo com os estudantes.</p>
+        <a routerLink="/publicar-videoaula" class="botao">Publicar videoaula</a>
+      </article>
+
+      <article class="card" id="simulados">
+        <div class="emoji">📝</div>
+        <h3>Simulados</h3>
+        <p>Crie provas e cadastre questões.</p>
+        <a routerLink="/criar-simulado" class="botao">Criar simulado</a>
+      </article>
+
+      <article class="card" id="duvidas">
+        <div class="emoji">💬</div>
+        <h3>Dúvidas dos alunos</h3>
+        <p>Consulte perguntas enviadas pelos estudantes.</p>
+        <a routerLink="/responder-duvidas" class="botao">Responder dúvidas</a>
+      </article>
+    </section>
+  </main>
+</div>

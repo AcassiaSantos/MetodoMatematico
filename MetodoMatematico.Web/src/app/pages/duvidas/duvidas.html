@@ -1,0 +1,8 @@
+
+<main class="pagina">
+  <a routerLink="/painel-aluno">← Voltar ao painel</a>
+  <h1>Tire suas dúvidas</h1>
+  <p>Envie sua pergunta para os monitores.</p>
+  <textarea [(ngModel)]="pergunta" placeholder="Escreva sua dúvida..."></textarea>
+  <button (click)="enviar()">Enviar dúvida</button>
+</main>

@@ -1,0 +1,198 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f3fa;
+  color: #29233d;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #24163f;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.sidebar h2 {
+  font-size: 21px;
+  margin-bottom: 25px;
+}
+
+.sidebar p {
+  color: #c3b5df;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.sidebar a {
+  color: #eee8fa;
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 9px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: #49316f;
+}
+
+.sidebar button {
+  margin-top: auto;
+  padding: 13px;
+  border: 1px solid #a98bd5;
+  border-radius: 9px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.sidebar button:hover {
+  background: #49316f;
+}
+
+.main-content {
+  flex: 1;
+  padding: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+header span {
+  color: #8158b8;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+header h1 {
+  margin: 10px 0;
+  font-size: 30px;
+}
+
+header p {
+  color: #777187;
+}
+
+.welcome {
+  padding: 30px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(120deg, #56338c, #a15bba);
+  margin-bottom: 35px;
+}
+
+.welcome h2 {
+  margin-top: 0;
+  font-size: 25px;
+}
+
+.welcome p {
+  line-height: 1.6;
+}
+
+.section-title {
+  margin-bottom: 22px;
+  font-size: 23px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #2613440d;
+  transition: transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.emoji {
+  font-size: 35px;
+  margin-bottom: 15px;
+}
+
+.card h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: #777187;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.botao {
+  display: inline-block;
+  padding: 12px 18px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #7045a5;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.botao:hover {
+  background: #56338c;
+}
+
+@media (max-width: 850px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+
+  .sidebar button {
+    margin-top: 10px;
+  }
+
+  .main-content {
+    padding: 25px 18px;
+  }
+}
+
+@media (max-width: 550px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 25px;
+  }
+
+  .welcome {
+    padding: 22px;
+  }
+}
