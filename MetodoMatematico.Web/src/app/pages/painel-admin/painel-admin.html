@@ -1,72 +1,319 @@
 
 <div class="admin-container">
+
   <aside class="sidebar">
+
     <div class="logo">π Método Matemático</div>
 
     <p class="menu-title">ADMINISTRAÇÃO</p>
 
-    <a href="#inicio">Visão geral</a>
-    <a href="#alunos">Gerenciar alunos</a>
-    <a href="#monitores">Gerenciar monitores</a>
-    <a href="#seguranca">Segurança</a>
+    <button class="menu-link" type="button"
+      (click)="irPara('inicio')">
+      Visão geral
+    </button>
 
-    <button class="logout" (click)="sair()">Sair da plataforma</button>
+    <button class="menu-link" type="button"
+      (click)="irPara('alunos')">
+      Gerenciar alunos
+    </button>
+
+    <button class="menu-link" type="button"
+      (click)="irPara('monitores')">
+      Gerenciar monitores
+    </button>
+
+    <button class="menu-link" type="button"
+      (click)="irPara('seguranca')">
+      Segurança
+    </button>
+
+    <button class="logout" type="button" (click)="sair()">
+      Sair da plataforma
+    </button>
+
   </aside>
 
   <main class="content">
+
     <header>
       <div>
         <span class="subtitle">ÁREA ADMINISTRATIVA</span>
+
         <h1>Painel do administrador</h1>
+
         <p>Gerencie os usuários da plataforma.</p>
       </div>
-      <div class="admin-badge">Administrador</div>
+
+      <div class="admin-badge">
+        {{ administradorNome }}
+      </div>
     </header>
 
     <section id="inicio" class="welcome">
-      <h2>Bem-vindo à administração!</h2>
-      <p>Controle os cadastros e acompanhe a organização do Método Matemático.</p>
+      <h2>Bem-vinda à administração!</h2>
+
+      <p>
+        Controle os cadastros e acompanhe a organização
+        do Método Matemático.
+      </p>
     </section>
 
+    <div *ngIf="mensagem" class="success-message" role="status">
+      {{ mensagem }}
+    </div>
+
+    <div *ngIf="erro" class="error-message" role="alert">
+      {{ erro }}
+    </div>
+
     <section class="cards">
+
       <article class="card">
         <span>01</span>
+
         <h3>Alunos</h3>
-        <p>Consulte e gerencie os perfis dos estudantes cadastrados.</p>
-        <a href="#alunos">Gerenciar alunos →</a>
+
+        <h2>{{ alunos.length }}</h2>
+
+        <p>Alunos cadastrados na plataforma.</p>
+
+        <button class="card-link" type="button"
+          (click)="irPara('alunos')">
+          Gerenciar alunos →
+        </button>
       </article>
 
       <article class="card">
         <span>02</span>
+
         <h3>Monitores</h3>
-        <p>Consulte e gerencie os perfis dos monitores.</p>
-        <a href="#monitores">Gerenciar monitores →</a>
+
+        <h2>{{ monitores.length }}</h2>
+
+        <p>Monitores cadastrados na plataforma.</p>
+
+        <button class="card-link" type="button"
+          (click)="irPara('monitores')">
+          Gerenciar monitores →
+        </button>
       </article>
 
       <article class="card">
         <span>03</span>
+
         <h3>Segurança</h3>
-        <p>Acompanhe suspensões e controle o acesso à plataforma.</p>
-        <a href="#seguranca">Ver controles →</a>
+
+        <h2>{{ totalSuspensos }}</h2>
+
+        <p>Perfis suspensos na plataforma.</p>
+
+        <button class="card-link" type="button"
+          (click)="irPara('seguranca')">
+          Ver controles →
+        </button>
       </article>
+
     </section>
+
+    <!-- GERENCIAMENTO DE ALUNOS -->
 
     <section id="alunos" class="management">
+
       <h2>Gerenciamento de alunos</h2>
-      <p>Consulte os alunos cadastrados, suspenda ou reative acessos.</p>
-      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
+
+      <p>
+        Consulte os alunos cadastrados, suspenda ou reative acessos.
+      </p>
+
+      <button type="button" (click)="carregarDados()">
+        Atualizar listagem
+      </button>
+
+      <p *ngIf="carregando">
+        Carregando usuários...
+      </p>
+
+      <div class="table-wrap" *ngIf="alunos.length > 0">
+
+        <table class="user-table">
+
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Status</th>
+              <th>Cadastro</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let aluno of alunos">
+
+              <td>{{ aluno.nome }}</td>
+
+              <td>{{ aluno.email }}</td>
+
+              <td>
+                <span
+                  [class.ativo]="aluno.ativo"
+                  [class.suspenso]="!aluno.ativo">
+
+                  {{ aluno.ativo ? 'Ativo' : 'Suspenso' }}
+
+                </span>
+              </td>
+
+              <td>
+                {{
+                  aluno.dataCadastro
+                    ? (aluno.dataCadastro | date:'dd/MM/yyyy')
+                    : '—'
+                }}
+              </td>
+
+              <td>
+
+                <button
+                  *ngIf="aluno.ativo"
+                  type="button"
+                  (click)="suspenderAluno(aluno)">
+                  Suspender
+                </button>
+
+                <button
+                  *ngIf="!aluno.ativo"
+                  type="button"
+                  (click)="reativarAluno(aluno)">
+                  Reativar
+                </button>
+
+                <button
+                  type="button"
+                  (click)="excluirAluno(aluno)">
+                  Excluir
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p *ngIf="!carregando && alunos.length === 0">
+        Nenhum aluno encontrado.
+      </p>
+
     </section>
+
+    <!-- GERENCIAMENTO DE MONITORES -->
 
     <section id="monitores" class="management">
+
       <h2>Gerenciamento de monitores</h2>
-      <p>Consulte os monitores cadastrados e gerencie suas permissões.</p>
-      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
+
+      <p>
+        Consulte os monitores cadastrados e gerencie seus acessos.
+      </p>
+
+      <div class="table-wrap" *ngIf="monitores.length > 0">
+
+        <table class="user-table">
+
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Celular</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let monitor of monitores">
+
+              <td>{{ monitor.nome }}</td>
+
+              <td>{{ monitor.email }}</td>
+
+              <td>{{ monitor.celular || '—' }}</td>
+
+              <td>
+                <span
+                  [class.ativo]="monitor.ativo"
+                  [class.suspenso]="!monitor.ativo">
+
+                  {{ monitor.ativo ? 'Ativo' : 'Suspenso' }}
+
+                </span>
+              </td>
+
+              <td>
+
+                <button
+                  *ngIf="monitor.ativo"
+                  type="button"
+                  (click)="suspenderMonitor(monitor)">
+                  Suspender
+                </button>
+
+                <button
+                  *ngIf="!monitor.ativo"
+                  type="button"
+                  (click)="reativarMonitor(monitor)">
+                  Reativar
+                </button>
+
+                <button
+                  type="button"
+                  (click)="excluirMonitor(monitor)">
+                  Excluir
+                </button>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p *ngIf="!carregando && monitores.length === 0">
+        Nenhum monitor encontrado.
+      </p>
+
     </section>
 
+    <!-- SEGURANÇA -->
+
     <section id="seguranca" class="management">
+
       <h2>Segurança e controle</h2>
-      <p>Suspensões devem registrar o motivo e a data da alteração.</p>
-      <p class="notice">As ações administrativas serão conectadas à API.</p>
+
+      <p>
+        As suspensões registram motivo e data da alteração.
+        A exclusão de perfis é lógica, preservando os registros no banco.
+      </p>
+
+      <p>
+        Total de perfis suspensos: <strong>{{ totalSuspensos }}</strong>
+      </p>
+
+      <button type="button" (click)="carregarDados()">
+        Atualizar informações
+      </button>
+
     </section>
+
   </main>
+
 </div>

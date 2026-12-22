@@ -1,10 +1,11 @@
-
+﻿
 import { Routes } from '@angular/router';
 
 import { InicioRoute } from './pages/inicio-route';
 import { LoginAluno } from './pages/login-aluno/login-aluno';
 import { CadastroAluno } from './pages/cadastro-aluno/cadastro-aluno';
 import { LoginMonitor } from './pages/login-monitor/login-monitor';
+import { LoginAdmin } from './pages/login-admin/login-admin';
 import { CadastroMonitor } from './pages/cadastro-monitor/cadastro-monitor';
 import { PainelAluno } from './pages/painel-aluno/painel-aluno';
 import { PainelMonitor } from './pages/painel-monitor/painel-monitor';
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: 'login-aluno', component: LoginAluno },
   { path: 'cadastro-aluno', component: CadastroAluno },
   { path: 'login-monitor', component: LoginMonitor },
+  { path: 'login-admin', component: LoginAdmin },
   { path: 'cadastro-monitor', component: CadastroMonitor },
 
   { path: 'painel-aluno', component: PainelAluno },
@@ -46,3 +48,4 @@ export const routes: Routes = [
 
   { path: '**', redirectTo: '' }
 ];
+

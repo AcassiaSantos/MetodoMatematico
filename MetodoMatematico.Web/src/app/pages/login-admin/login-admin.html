@@ -1,0 +1,61 @@
+﻿<div class="login-admin-page">
+  <div class="login-admin-card">
+
+    <div class="brand">
+      <span class="brand-symbol">π</span>
+      <span>Método <strong>Matemático</strong></span>
+    </div>
+
+    <div class="admin-label">ÁREA RESTRITA</div>
+
+    <h1>Acesso administrativo</h1>
+
+    <p class="description">
+      Entre com suas credenciais de administradora.
+    </p>
+
+    <form (ngSubmit)="entrar()" #formulario="ngForm">
+
+      <div class="form-group">
+        <label for="email">E-mail administrativo</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Digite seu e-mail"
+          autocomplete="username"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <input
+          id="senha"
+          type="password"
+          name="senha"
+          [(ngModel)]="senha"
+          placeholder="Digite sua senha"
+          autocomplete="current-password"
+          required>
+      </div>
+
+      <div *ngIf="erro" class="error-message" role="alert">
+        {{ erro }}
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="carregando || !formulario.valid">
+        {{ carregando ? 'Verificando acesso...' : 'Entrar no painel' }}
+      </button>
+
+    </form>
+
+    <p class="security">
+      <span>🔒</span>
+      Ambiente de acesso exclusivo à administração.
+    </p>
+
+  </div>
+</div>

@@ -3,6 +3,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 .admin-container {
   min-height: 100vh;
   display: flex;
@@ -20,6 +24,7 @@
   display: flex;
   flex-direction: column;
   gap: 15px;
+  flex-shrink: 0;
 }
 
 .logo {
@@ -34,14 +39,21 @@
   letter-spacing: 1.5px;
 }
 
-.sidebar a {
-  color: #eee8fa;
-  text-decoration: none;
+.sidebar .menu-link {
+  width: 100%;
   padding: 13px;
+  border: none;
   border-radius: 9px;
+  background: transparent;
+  color: #eee8fa;
+  text-align: left;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.sidebar a:hover {
+.sidebar .menu-link:hover {
   background: #49316f;
 }
 
@@ -53,6 +65,11 @@
   background: transparent;
   color: white;
   cursor: pointer;
+  font-size: 14px;
+}
+
+.logout:hover {
+  background: #49316f;
 }
 
 .content {
@@ -60,6 +77,7 @@
   padding: 40px;
   max-width: 1400px;
   margin: 0 auto;
+  min-width: 0;
 }
 
 header {
@@ -101,6 +119,7 @@ header p,
   color: white;
   background: linear-gradient(120deg, #56338c, #a15bba);
   margin-bottom: 25px;
+  scroll-margin-top: 25px;
 }
 
 .welcome h2 {
@@ -131,29 +150,147 @@ header p,
   margin-bottom: 10px;
 }
 
+.card h2 {
+  color: #65419a;
+  font-size: 28px;
+}
+
 .card p {
   color: #777187;
   line-height: 1.6;
 }
 
-.card a {
+.card .card-link {
   display: inline-block;
   margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: #7045a5;
   font-weight: bold;
-  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.card .card-link:hover {
+  color: #49316f;
+  text-decoration: underline;
 }
 
 .management {
   margin-bottom: 20px;
-  scroll-margin-top: 20px;
+  scroll-margin-top: 25px;
+  overflow: hidden;
 }
 
-.notice {
-  padding: 12px;
-  background: #f3eef9;
+.management h2 {
+  margin-top: 0;
+  color: #35234f;
+}
+
+.management > button {
+  padding: 10px 14px;
+  margin: 4px;
+  border: 0;
   border-radius: 8px;
+  background: #7045a5;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.management > button:hover {
+  background: #56338c;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.user-table th,
+.user-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee8f5;
+}
+
+.user-table th {
+  color: #65419a;
+  background: #f3eef9;
+  font-size: 13px;
+}
+
+.user-table td {
+  color: #514965;
   font-size: 14px;
+}
+
+.user-table button {
+  padding: 9px 12px;
+  margin: 3px;
+  border: 0;
+  border-radius: 7px;
+  background: #7045a5;
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.user-table button:hover {
+  background: #56338c;
+}
+
+.user-table button:last-child {
+  background: #a33e55;
+}
+
+.user-table button:last-child:hover {
+  background: #842e43;
+}
+
+.ativo,
+.suspenso {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.ativo {
+  color: #246b42;
+  background: #e1f4e8;
+}
+
+.suspenso {
+  color: #a33e55;
+  background: #fbe5e9;
+}
+
+.success-message,
+.error-message {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 9px;
+}
+
+.success-message {
+  color: #246b42;
+  background: #e1f4e8;
+}
+
+.error-message {
+  color: #a33e55;
+  background: #fbe5e9;
 }
 
 @media (max-width: 850px) {
