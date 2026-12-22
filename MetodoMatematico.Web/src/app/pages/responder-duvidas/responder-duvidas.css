@@ -1,81 +1,248 @@
 
-* {
-  box-sizing: border-box;
-}
-
 .pagina {
-  max-width: 850px;
-  margin: 45px auto;
-  padding: 30px;
-  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f5f3fa;
   color: #29233d;
+  font-family: Arial, sans-serif;
 }
 
-.pagina > a {
+.voltar {
+  display: inline-block;
+  margin-bottom: 30px;
   color: #7045a5;
   text-decoration: none;
   font-weight: bold;
 }
 
-.pagina h1 {
-  margin-top: 30px;
-  font-size: 30px;
+.cabecalho,
+.resumo,
+.acoes,
+.lista-duvidas,
+.mensagem {
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.pagina > p {
+.eyebrow {
+  color: #8158b8;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.cabecalho h1 {
+  margin: 12px 0;
+  color: #35234f;
+  font-size: 32px;
+}
+
+.cabecalho p {
   color: #777187;
-  margin-bottom: 30px;
 }
 
-form,
-.duvida {
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 25px;
+  margin-bottom: 20px;
+}
+
+.resumo article {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 28px;
+  padding: 22px;
+  border-radius: 14px;
   background: white;
-  border: 1px solid #eee8f5;
-  border-radius: 16px;
   box-shadow: 0 5px 20px #2613440d;
 }
 
-label {
-  font-weight: bold;
-  margin-top: 8px;
+.resumo span {
+  color: #777187;
+  font-size: 13px;
 }
 
-input,
-textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #ddd4e9;
-  border-radius: 9px;
-  font: inherit;
+.resumo strong {
+  color: #7045a5;
+  font-size: 28px;
 }
 
-textarea {
-  min-height: 150px;
-  resize: vertical;
+.acoes {
+  margin-bottom: 20px;
 }
 
-button {
-  padding: 14px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 9px;
+.acoes button,
+.form-resposta button {
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 8px;
   background: #7045a5;
   color: white;
   font-weight: bold;
   cursor: pointer;
 }
 
-button:hover {
+.acoes button:hover,
+.form-resposta button:hover:not(:disabled) {
   background: #56338c;
 }
 
-@media (max-width: 600px) {
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.duvida-card {
+  margin-bottom: 20px;
+  padding: 25px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #2613440d;
+}
+
+.duvida-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.duvida-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aluno {
+  color: #49316f;
+  font-weight: bold;
+}
+
+.duvida-header small,
+.resposta-item small {
+  color: #898197;
+  font-size: 12px;
+}
+
+.status {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.status.pendente {
+  background: #fff0d9;
+  color: #94601a;
+}
+
+.status.respondida {
+  background: #e1f4e8;
+  color: #246b42;
+}
+
+.duvida-card h2 {
+  margin-bottom: 10px;
+  color: #35234f;
+  font-size: 18px;
+}
+
+.pergunta {
+  color: #514965;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.respostas {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #eee8f5;
+}
+
+.respostas h3 {
+  color: #65419a;
+}
+
+.resposta-item {
+  margin: 12px 0;
+  padding: 15px;
+  border-radius: 9px;
+  background: #f5f3fa;
+}
+
+.resposta-item p {
+  color: #514965;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.form-resposta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.form-resposta label {
+  color: #49316f;
+  font-weight: bold;
+}
+
+.form-resposta textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ded5eb;
+  border-radius: 9px;
+  outline: none;
+  resize: vertical;
+  font: inherit;
+}
+
+.form-resposta textarea:focus {
+  border-color: #8158b8;
+  box-shadow: 0 0 0 3px #8158b820;
+}
+
+.form-resposta button {
+  align-self: flex-start;
+}
+
+.mensagem {
+  margin-bottom: 18px;
+  padding: 13px;
+  border-radius: 9px;
+}
+
+.mensagem.sucesso {
+  background: #e1f4e8;
+  color: #246b42;
+}
+
+.mensagem.erro {
+  background: #fbe5e9;
+  color: #a33e55;
+}
+
+.estado {
+  max-width: 1000px;
+  margin: 25px auto;
+  color: #777187;
+}
+
+@media (max-width: 650px) {
   .pagina {
-    padding: 18px;
-    margin: 20px auto;
+    padding: 25px 15px;
+  }
+
+  .resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .duvida-card {
+    padding: 19px;
   }
 }

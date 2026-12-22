@@ -1,8 +1,60 @@
 
 <main class="pagina">
-  <a routerLink="/painel-aluno">← Voltar ao painel</a>
-  <h1>Tire suas dúvidas</h1>
-  <p>Envie sua pergunta para os monitores.</p>
-  <textarea [(ngModel)]="pergunta" placeholder="Escreva sua dúvida..."></textarea>
-  <button (click)="enviar()">Enviar dúvida</button>
+
+  <a class="voltar" routerLink="/painel-aluno">
+    ← Voltar ao painel
+  </a>
+
+  <header class="cabecalho">
+    <span class="eyebrow">APOIO AO APRENDIZADO</span>
+    <h1>Tire suas dúvidas</h1>
+    <p>Envie sua pergunta e receba orientação dos monitores.</p>
+  </header>
+
+  <section class="formulario">
+
+    <div class="icone">?</div>
+
+    <h2>Qual é a sua dúvida?</h2>
+
+    <p>
+      Explique sua dificuldade com detalhes para que o monitor
+      consiga ajudar você.
+    </p>
+
+    <form (ngSubmit)="enviar()" #form="ngForm">
+
+      <div class="campo">
+        <label for="pergunta">Sua pergunta</label>
+
+        <textarea
+          id="pergunta"
+          name="pergunta"
+          [(ngModel)]="pergunta"
+          rows="8"
+          placeholder="Escreva aqui sua dúvida de matemática..."
+          required>
+        </textarea>
+      </div>
+
+      <div *ngIf="mensagem" class="mensagem sucesso" role="status">
+        {{ mensagem }}
+      </div>
+
+      <div *ngIf="erro" class="mensagem erro" role="alert">
+        {{ erro }}
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="enviando || !form.valid">
+
+        {{ enviando ? 'Enviando...' : 'Enviar dúvida' }}
+
+      </button>
+
+    </form>
+
+  </section>
+
 </main>

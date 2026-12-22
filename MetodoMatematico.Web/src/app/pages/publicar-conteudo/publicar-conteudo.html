@@ -1,22 +1,85 @@
 
 <main class="pagina">
-  <a routerLink="/painel-monitor">← Voltar ao painel</a>
-  <h1>Publicar conteúdo escrito</h1>
-  <p>Compartilhe conhecimento com os alunos.</p>
 
-  <form (ngSubmit)="publicar()">
-    <label>Título</label>
-    <input name="titulo" [(ngModel)]="titulo" required>
+  <a class="voltar" routerLink="/painel-monitor">
+    ← Voltar ao painel
+  </a>
 
-    <label>Disciplina</label>
-    <input name="disciplina" [(ngModel)]="disciplina" placeholder="Ex.: Matemática" required>
+  <header class="cabecalho">
+    <span class="eyebrow">ÁREA DO MONITOR</span>
+    <h1>Publicar conteúdo</h1>
+    <p>Compartilhe conhecimentos e ajude os alunos a aprender matemática.</p>
+  </header>
 
-    <label>Descrição</label>
-    <input name="descricao" [(ngModel)]="descricao">
+  <section class="formulario">
 
-    <label>Conteúdo</label>
-    <textarea name="conteudo" [(ngModel)]="conteudo" required></textarea>
+    <h2>Novo conteúdo</h2>
 
-    <button type="submit">Publicar conteúdo</button>
-  </form>
+    <form (ngSubmit)="publicar()" #form="ngForm">
+
+      <div class="campo">
+        <label for="titulo">Título do conteúdo</label>
+        <input
+          id="titulo"
+          name="titulo"
+          type="text"
+          maxlength="150"
+          [(ngModel)]="titulo"
+          placeholder="Ex.: Introdução às frações"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="materia">Matéria</label>
+        <input
+          id="materia"
+          name="materia"
+          type="text"
+          maxlength="100"
+          [(ngModel)]="materia"
+          placeholder="Ex.: Matemática"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="assunto">Assunto</label>
+        <input
+          id="assunto"
+          name="assunto"
+          type="text"
+          maxlength="100"
+          [(ngModel)]="assunto"
+          placeholder="Ex.: Frações"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="conteudo">Explicação do conteúdo</label>
+        <textarea
+          id="conteudo"
+          name="conteudo"
+          rows="10"
+          [(ngModel)]="conteudo"
+          placeholder="Escreva a explicação, exemplos e exercícios..."
+          required>
+        </textarea>
+      </div>
+
+      <div *ngIf="mensagem" class="mensagem sucesso" role="status">
+        {{ mensagem }}
+      </div>
+
+      <div *ngIf="erro" class="mensagem erro" role="alert">
+        {{ erro }}
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="publicando || !form.valid">
+        {{ publicando ? 'Publicando...' : 'Publicar conteúdo' }}
+      </button>
+
+    </form>
+  </section>
+
 </main>

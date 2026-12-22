@@ -1,17 +1,135 @@
 
 <main class="pagina">
-  <a routerLink="/painel-monitor">← Voltar ao painel</a>
-  <h1>Dúvidas dos alunos</h1>
-  <p>Consulte as perguntas e ajude os estudantes.</p>
 
-  <section class="duvida">
-    <h2>Caixa de dúvidas</h2>
-    <p>As perguntas dos alunos aparecerão aqui após a conexão com a API.</p>
+  <a class="voltar" routerLink="/painel-monitor">
+    ← Voltar ao painel
+  </a>
 
-    <label>Resposta</label>
-    <textarea [(ngModel)]="resposta" name="resposta"
-      placeholder="Escreva sua explicação..."></textarea>
+  <header class="cabecalho">
+    <span class="eyebrow">ÁREA DO MONITOR</span>
+    <h1>Dúvidas dos alunos</h1>
+    <p>Ajude os estudantes respondendo às perguntas enviadas.</p>
+  </header>
 
-    <button (click)="responder()">Enviar resposta</button>
+  <section class="resumo">
+
+    <article>
+      <span>Total de dúvidas</span>
+      <strong>{{ duvidas.length }}</strong>
+    </article>
+
+    <article>
+      <span>Pendentes</span>
+      <strong>{{ duvidasPendentes }}</strong>
+    </article>
+
+    <article>
+      <span>Respondidas</span>
+      <strong>{{ duvidasRespondidas }}</strong>
+    </article>
+
   </section>
+
+  <div class="acoes">
+    <button type="button" (click)="carregarDuvidas()"
+      [disabled]="carregando">
+      {{ carregando ? 'Atualizando...' : 'Atualizar dúvidas' }}
+    </button>
+  </div>
+
+  <div *ngIf="mensagem" class="mensagem sucesso" role="status">
+    {{ mensagem }}
+  </div>
+
+  <div *ngIf="erro" class="mensagem erro" role="alert">
+    {{ erro }}
+  </div>
+
+  <p *ngIf="carregando" class="estado">
+    Carregando dúvidas...
+  </p>
+
+  <section class="lista-duvidas">
+
+    <article class="duvida-card" *ngFor="let duvida of duvidas">
+
+      <header class="duvida-header">
+        <div>
+          <span class="aluno">
+            Aluno: {{ duvida.aluno?.nome || 'Aluno #' + duvida.alunoId }}
+          </span>
+
+          <small>
+            Enviada em {{ duvida.dataEnvio | date:'dd/MM/yyyy HH:mm' }}
+          </small>
+        </div>
+
+        <span
+          class="status"
+          [class.respondida]="duvida.respondida"
+          [class.pendente]="!duvida.respondida">
+
+          {{ duvida.respondida ? 'Respondida' : 'Pendente' }}
+
+        </span>
+      </header>
+
+      <h2>Pergunta</h2>
+
+      <p class="pergunta">{{ duvida.pergunta }}</p>
+
+      <div class="respostas" *ngIf="duvida.respostas.length > 0">
+
+        <h3>Respostas</h3>
+
+        <article class="resposta-item"
+          *ngFor="let resposta of duvida.respostas">
+
+          <p>{{ resposta.texto }}</p>
+
+          <small>
+            Respondida por {{ resposta.monitor?.nome || 'Monitor' }}
+            em {{ resposta.dataResposta | date:'dd/MM/yyyy HH:mm' }}
+          </small>
+
+        </article>
+
+      </div>
+
+      <form
+        class="form-resposta"
+        *ngIf="!duvida.respondida"
+        (ngSubmit)="responder(duvida)">
+
+        <label [for]="'resposta-' + duvida.id">
+          Escreva sua resposta
+        </label>
+
+        <textarea
+          [id]="'resposta-' + duvida.id"
+          [name]="'resposta-' + duvida.id"
+          [(ngModel)]="respostasDigitadas[duvida.id]"
+          rows="4"
+          placeholder="Digite uma explicação para ajudar o aluno..."
+          required>
+        </textarea>
+
+        <button
+          type="submit"
+          [disabled]="enviandoId === duvida.id">
+
+          {{ enviandoId === duvida.id ? 'Enviando...' : 'Enviar resposta' }}
+
+        </button>
+
+      </form>
+
+    </article>
+
+  </section>
+
+  <p *ngIf="!carregando && duvidas.length === 0" class="estado">
+    Nenhuma dúvida foi enviada até o momento.
+  </p>
+
 </main>

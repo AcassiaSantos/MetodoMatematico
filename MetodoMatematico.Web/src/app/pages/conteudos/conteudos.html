@@ -1,50 +1,87 @@
 
 <main class="pagina">
-  <a routerLink="/painel-aluno">← Voltar ao painel</a>
 
-  <h1>Quero aprender</h1>
-  <p>Explore conteúdos escritos e aprenda matemática no seu ritmo.</p>
+  <a class="voltar" routerLink="/painel-aluno">
+    ← Voltar ao painel
+  </a>
 
-  <input
-    type="search"
-    placeholder="Pesquisar conteúdo ou assunto..."
-    [(ngModel)]="busca"
-  >
+  <header class="cabecalho">
+    <span class="eyebrow">BIBLIOTECA DE APRENDIZADO</span>
+    <h1>Quero aprender</h1>
+    <p>Explore conteúdos escritos e aprenda matemática no seu ritmo.</p>
+  </header>
 
-  @if (carregando) {
-    <p>Carregando conteúdos...</p>
-  }
+  <section class="filtros">
 
-  @if (mensagemErro) {
-    <p>{{ mensagemErro }}</p>
-    <button type="button" (click)="carregarConteudos()">Tentar novamente</button>
-  }
+    <input
+      type="search"
+      name="busca"
+      [(ngModel)]="busca"
+      placeholder="Pesquisar conteúdo, matéria ou assunto...">
 
-  @if (!carregando && !mensagemErro) {
-    <section class="lista">
+    <select
+      name="materia"
+      [(ngModel)]="materiaSelecionada"
+      (ngModelChange)="alterarMateria()">
 
-      @for (conteudo of conteudosFiltrados; track conteudo.id ?? conteudo.Id ?? $index) {
-        <article>
-          <h2>
-            {{ conteudo.titulo || conteudo.Titulo || conteudo.assunto || conteudo.Assunto || 'Conteúdo de matemática' }}
-          </h2>
+      <option value="">Todas as matérias</option>
 
-          <p>
-            {{ conteudo.descricao || conteudo.Descricao || conteudo.resumo || conteudo.Resumo || 'Conteúdo educativo preparado pelos monitores.' }}
-          </p>
+      <option *ngFor="let materia of materias" [value]="materia">
+        {{ materia }}
+      </option>
+    </select>
 
-          <details>
-            <summary>Estudar conteúdo</summary>
+    <select name="assunto" [(ngModel)]="assuntoSelecionado">
+      <option value="">Todos os assuntos</option>
 
-            <p>
-              {{ conteudo.texto || conteudo.Texto || conteudo.conteudo || conteudo.Conteudo || conteudo.descricao || conteudo.Descricao || 'Este conteúdo ainda não possui texto disponível.' }}
-            </p>
-          </details>
-        </article>
-      } @empty {
-        <p>Nenhum conteúdo encontrado.</p>
-      }
+      <option *ngFor="let assunto of assuntos" [value]="assunto">
+        {{ assunto }}
+      </option>
+    </select>
 
-    </section>
-  }
+    <button type="button" class="limpar" (click)="limparFiltros()">
+      Limpar filtros
+    </button>
+
+  </section>
+
+  <p *ngIf="carregando" class="estado">
+    Carregando conteúdos...
+  </p>
+
+  <p *ngIf="mensagemErro" class="mensagem erro" role="alert">
+    {{ mensagemErro }}
+  </p>
+
+  <section class="lista-conteudos">
+
+    <article class="conteudo-card"
+      *ngFor="let conteudo of conteudosFiltrados">
+
+      <div class="identificacao">
+        <span>{{ conteudo.materia || 'Matemática' }}</span>
+        <span>{{ conteudo.assunto || 'Geral' }}</span>
+      </div>
+
+      <h2>{{ conteudo.titulo }}</h2>
+
+      <p class="texto-conteudo">{{ conteudo.texto }}</p>
+
+      <footer>
+        <span>Monitor: {{ conteudo.nomeMonitor }}</span>
+        <span>{{ conteudo.dataPublicacao | date:'dd/MM/yyyy' }}</span>
+      </footer>
+
+    </article>
+
+  </section>
+
+  <p
+    *ngIf="!carregando && !mensagemErro && conteudosFiltrados.length === 0"
+    class="estado">
+
+    Nenhum conteúdo encontrado. Experimente alterar os filtros.
+
+  </p>
+
 </main>

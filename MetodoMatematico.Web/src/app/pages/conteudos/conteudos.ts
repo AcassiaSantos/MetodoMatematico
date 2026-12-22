@@ -1,33 +1,37 @@
 
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
+
+interface ConteudoItem {
+  id: number;
+  titulo: string;
+  texto: string;
+  materia: string | null;
+  assunto: string | null;
+  dataPublicacao: string;
+  nomeMonitor: string;
+}
 
 @Component({
   selector: 'app-conteudos',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './conteudos.html',
   styleUrl: './conteudos.css'
 })
 export class Conteudos implements OnInit {
 
-  private apiUrl = 'https://localhost:7158/api/Conteudos';
-
   busca = '';
-  conteudos: any[] = [];
+  materiaSelecionada = '';
+  assuntoSelecionado = '';
+
+  conteudos: ConteudoItem[] = [];
+
   carregando = false;
   mensagemErro = '';
-
-  assuntos = [
-    'Números e operações',
-    'Frações',
-    'Equações',
-    'Geometria',
-    'Porcentagem',
-    'Matemática financeira'
-  ];
 
   constructor(private http: HttpClient) {}
 
@@ -39,29 +43,79 @@ export class Conteudos implements OnInit {
     this.carregando = true;
     this.mensagemErro = '';
 
-    this.http.get<any[]>(this.apiUrl).subscribe({
+    this.http.get<ConteudoItem[]>('/api/Conteudos').subscribe({
       next: (resposta) => {
         this.conteudos = resposta || [];
         this.carregando = false;
       },
       error: (erro) => {
         console.error('Erro ao carregar conteúdos:', erro);
+
         this.mensagemErro =
-          'Não foi possível carregar os conteúdos. Verifique se a API está funcionando.';
+          erro.status === 0
+            ? 'Não foi possível conectar à API.'
+            : 'Não foi possível carregar os conteúdos.';
+
         this.carregando = false;
       }
     });
   }
 
-  get conteudosFiltrados(): any[] {
-    if (!this.busca.trim()) {
-      return this.conteudos;
-    }
+  get materias(): string[] {
+    return [...new Set(
+      this.conteudos
+        .map(c => c.materia)
+        .filter((m): m is string => !!m)
+    )].sort();
+  }
 
-    const termo = this.busca.toLowerCase().trim();
+  get assuntos(): string[] {
+    return [...new Set(
+      this.conteudos
+        .filter(c =>
+          !this.materiaSelecionada ||
+          c.materia === this.materiaSelecionada
+        )
+        .map(c => c.assunto)
+        .filter((a): a is string => !!a)
+    )].sort();
+  }
 
-    return this.conteudos.filter(conteudo =>
-      JSON.stringify(conteudo).toLowerCase().includes(termo)
-    );
+  get conteudosFiltrados(): ConteudoItem[] {
+    const termo = this.busca.trim().toLowerCase();
+
+    return this.conteudos.filter(conteudo => {
+      const correspondeBusca =
+        !termo ||
+        [
+          conteudo.titulo,
+          conteudo.texto,
+          conteudo.materia || '',
+          conteudo.assunto || '',
+          conteudo.nomeMonitor
+        ].some(valor => valor.toLowerCase().includes(termo));
+
+      const correspondeMateria =
+        !this.materiaSelecionada ||
+        conteudo.materia === this.materiaSelecionada;
+
+      const correspondeAssunto =
+        !this.assuntoSelecionado ||
+        conteudo.assunto === this.assuntoSelecionado;
+
+      return correspondeBusca &&
+        correspondeMateria &&
+        correspondeAssunto;
+    });
+  }
+
+  limparFiltros(): void {
+    this.busca = '';
+    this.materiaSelecionada = '';
+    this.assuntoSelecionado = '';
+  }
+
+  alterarMateria(): void {
+    this.assuntoSelecionado = '';
   }
 }
