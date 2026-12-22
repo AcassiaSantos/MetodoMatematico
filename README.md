@@ -1,140 +1,147 @@
-# Método Matemático
+# π Método Matemático
 
 **Aprenda. Pratique. Evolua.**
 
+O Método Matemático é uma plataforma educacional desenvolvida para auxiliar estudantes no aprendizado da matemática por meio de conteúdos escritos, videoaulas, simulados, esclarecimento de dúvidas e jogos educativos.
 
+O projeto busca tornar o aprendizado mais acessível, organizado e interativo, aproximando alunos e monitores em um ambiente digital de ensino.
 
-Plataforma educacional que auxilia estudantes no aprendizado da matemática por meio de conteúdos escritos, videoaulas, simulados, esclarecimento de dúvidas e jogos educativos.
+## Objetivo
 
-## Sumário
-
-- Funcionalidades
-- Tecnologias
-- Como executar o projeto
-- Documentação da API
-- Segurança
-- Status do projeto
+Desenvolver uma plataforma que permita aos alunos estudar matemática, praticar seus conhecimentos e acompanhar seu desempenho, enquanto os monitores compartilham materiais e auxiliam no processo de aprendizagem.
 
 ## Funcionalidades
-
-A plataforma possui três perfis de acesso: **Aluno**, **Monitor** e **Administrador**.
 
 ### Aluno
 
 - Cadastro e login
-- Acesso a conteúdos escritos e videoaulas
-- Participação em simulados
+- Acesso à área do aluno
+- Consulta de conteúdos escritos
+- Acesso às videoaulas
+- Realização de simulados
 - Envio de dúvidas aos monitores
-- Jogos educativos
-- Histórico de resultados
+- Participação em jogos educativos
+- Acompanhamento do histórico e dos resultados
 
 ### Monitor
 
 - Cadastro e login
-- Publicação de conteúdos escritos
-- Cadastro de videoaulas
+- Acesso à área do monitor
+- Publicação de conteúdos escritos e videoaulas
 - Criação de simulados e questões
-- Resposta às dúvidas dos alunos
+- Acompanhamento e resposta às dúvidas dos alunos
 
 ### Administrador
 
-- Login administrativo
+- Acesso administrativo restrito
 - Listagem de alunos e monitores
-- Suspensão e reativação de perfis
+- Suspensão e reativação de usuários
 - Exclusão lógica de perfis
-- Controle administrativo de usuários
+- Controle e gerenciamento da plataforma
 
 ## Tecnologias
 
-| Categoria                  | Tecnologia                     |
-| -------------------------- | ------------------------------ |
-| Linguagem                  | C#                             |
-| Framework                  | .NET 10 e ASP.NET Core Web API |
-| ORM                        | Entity Framework Core          |
-| Banco de dados             | MySQL                          |
-| Autenticação e autorização | JWT                            |
-| Documentação               | Swagger / OpenAPI              |
-| Ferramentas                | Visual Studio, Git e GitHub    |
+| Back-end | Front-end |
+| --- | --- |
+| C# | Angular |
+| ASP.NET Core Web API | TypeScript |
+| Entity Framework Core | HTML |
+| MySQL | CSS |
+| JWT (autenticação e autorização) | |
+| Swagger (documentação e testes) | |
+
+## Estrutura do projeto
+
+O front-end e o back-end estão no mesmo repositório:
+
+```text
+MetodoMatematico/
+├── MetodoMatematico.API/   # Back-end: regras de negócio, autenticação e banco de dados
+└── MetodoMatematico.Web/   # Front-end: interface e interação com os usuários
+```
+
+## Banco de dados
+
+O sistema utiliza MySQL. Entre as entidades estão: Alunos, Monitores, Administradores, Conteúdos, Videoaulas, Simulados, Questões, Alternativas, Tentativas de simulados e Dúvidas.
 
 ## Como executar o projeto
 
-### Pré-requisitos
+### 1. Requisitos
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [MySQL](https://dev.mysql.com/downloads/)
-- [Git](https://git-scm.com/)
-- Ferramenta de linha de comando do Entity Framework Core:
+- .NET SDK 10
+- Node.js
+- Angular CLI
+- MySQL Server
+- Visual Studio ou Visual Studio Code
 
-bash
+### 2. Clonar o repositório
+
 ```bash
-dotnet tool install --global dotnet-ef
+git clone https://github.com/AcassiaSantos/MetodoMatematico.git
+cd MetodoMatematico
 ```
 
-### Passo a passo
+### 3. Executar a API (back-end)
 
-1. Clone o repositório e acesse a pasta do projeto da API:&#x20;
+Configure a conexão com o MySQL em `MetodoMatematico.API/appsettings.json`, usando suas credenciais locais:
 
-   bash
-   ```bash
-   git clone <url-do-repositorio>
-   cd <pasta-do-projeto>
-   ```
-2. Configure a conexão com o banco de dados MySQL.
-3. Configure as variáveis e os segredos necessários para a autenticação JWT e a criação do administrador. Não envie esses valores para o repositório.
-4. Restaure as dependências:&#x20;
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=MetodoMatematico;User=SEU_USUARIO;Password=SUA_SENHA"
+  }
+}
+```
 
-   bash
-   ```bash
-   dotnet restore
-   ```
-5. Aplique as migrations para criar as tabelas:&#x20;
+**Pelo Visual Studio:** abra o projeto `MetodoMatematico.API`, execute `Update-Database` no Console do Gerenciador de Pacotes e inicie a aplicação.
 
-   bash
-   ```bash
-   dotnet ef database update
-   ```
-6. Execute a API:&#x20;
+**Pelo terminal (VS Code):**
 
-   bash
-   ```bash
-   dotnet run --launch-profile https
-   ```
+```bash
+cd MetodoMatematico.API
+dotnet tool install --global dotnet-ef
+dotnet ef database update
+dotnet run --launch-profile https
+```
 
-Se preferir, abra a solução no Visual Studio e execute o projeto por lá.
+### 4. Executar o front-end
+
+Com a API em execução, abra **outro terminal** na raiz do repositório:
+
+```bash
+cd MetodoMatematico.Web
+npm install
+ng serve
+```
+
+Acesse: `http://localhost:4200`
 
 ## Documentação da API
 
-Com o projeto em execução, os endpoints podem ser consultados e testados pelo Swagger:
+A API possui documentação interativa disponibilizada pelo Swagger, que permite consultar os endpoints, visualizar os parâmetros necessários e testar as requisições HTTP.
 
+Para acessar a documentação, execute o back-end e abra: `https://localhost:7158/swagger`
 
+Os principais módulos da API são:
 
-`https://localhost:7158/swagger`
+- Autenticação de alunos e monitores
+- Gerenciamento de conteúdos
+- Gerenciamento de videoaulas
+- Criação e realização de simulados
+- Gerenciamento de dúvidas
+- Jogos educativos
+- Administração de usuários
 
-### Principais grupos de endpoints
+## Autenticação e segurança
 
-| Grupo        | Funcionalidade                         |
-| ------------ | -------------------------------------- |
-| `Auth`       | Cadastro e login de alunos e monitores |
-| `AdminAuth`  | Login do administrador                 |
-| `Admin`      | Gerenciamento de usuários              |
-| `Conteudos`  | Gerenciamento de conteúdos escritos    |
-| `VideoAulas` | Gerenciamento de videoaulas            |
-| `Simulados`  | Simulados, questões e correção         |
-| `Duvidas`    | Perguntas e respostas                  |
-| `Jogos`      | Registro e histórico de resultados     |
+O projeto utiliza autenticação baseada em JWT (JSON Web Token), com controle de acesso conforme o perfil do usuário. As senhas são armazenadas com hash, e as funcionalidades administrativas têm acesso restrito. O sistema também considera o consentimento dos usuários e a proteção de seus dados.
 
-## Segurança
+## Desenvolvedora
 
-- Autenticação com JWT
-- Autorização conforme o perfil do usuário
-- Proteção de rotas
-- Armazenamento de senhas em formato de hash
-- Consentimento dos termos de uso e da LGPD no cadastro
+Projeto desenvolvido por **Acassia Santos**.
 
-## Status do projeto
+Repositório: [GitHub – Método Matemático](https://github.com/AcassiaSantos/MetodoMatematico)
 
-A versão local da API foi desenvolvida e suas principais funcionalidades foram validadas.
+---
 
-
-
-A configuração do ambiente de produção e a implantação em nuvem serão documentadas após sua conclusão.
+**Método Matemático — Aprenda. Pratique. Evolua.**
