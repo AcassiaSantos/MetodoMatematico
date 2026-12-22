@@ -39,6 +39,15 @@ Desenvolver uma plataforma que permita aos alunos estudar matemática, praticar 
 - Exclusão lógica de perfis
 - Controle e gerenciamento da plataforma
 
+## Regras de negócio
+
+- O acesso às áreas do sistema depende de autenticação e do perfil do usuário.
+- Apenas monitores publicam conteúdos e videoaulas e criam simulados.
+- Alunos enviam dúvidas, e os monitores as respondem.
+- Apenas administradores podem suspender, reativar e excluir perfis.
+- A exclusão de perfis é lógica: os dados não são apagados fisicamente do banco.
+- As senhas são armazenadas somente com hash.
+
 ## Tecnologias
 
 | Back-end | Front-end |
