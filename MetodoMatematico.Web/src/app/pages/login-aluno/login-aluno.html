@@ -1,21 +1,13 @@
 
 <div class="login-page">
 
-  <a class="back-link" routerLink="/">
-    ← Voltar ao início
-  </a>
+  <div class="login-card">
 
-  <div class="login-container">
+    <a class="back-link" routerLink="/">
+      ← Voltar para o início
+    </a>
 
-    <div class="login-brand">
-      <div class="brand-icon">π</div>
-
-      <h1>Método <strong>Matemático</strong></h1>
-
-      <p>Aprenda. Pratique. Evolua.</p>
-    </div>
-
-    <div class="login-card">
+    <div class="login-content">
 
       <span class="eyebrow">ÁREA DO ESTUDANTE</span>
 
@@ -25,7 +17,7 @@
         Entre na sua conta para continuar aprendendo.
       </p>
 
-      <form (ngSubmit)="entrar()">
+      <form (ngSubmit)="entrar()" #formLogin="ngForm">
 
         <label for="email">E-mail</label>
 
@@ -35,6 +27,7 @@
           name="email"
           placeholder="Digite seu Gmail"
           [(ngModel)]="email"
+          autocomplete="username"
           required
         />
 
@@ -46,11 +39,20 @@
           name="senha"
           placeholder="Digite sua senha"
           [(ngModel)]="senha"
+          autocomplete="current-password"
           required
         />
 
-        <button type="submit">
-          Entrar na plataforma
+        <p class="error-message" [hidden]="!erro">
+          {{ erro }}
+        </p>
+
+        <button
+          type="submit"
+          [disabled]="carregando || !formLogin.valid">
+
+          {{ carregando ? 'Verificando acesso...' : 'Entrar na plataforma' }}
+
         </button>
 
       </form>
