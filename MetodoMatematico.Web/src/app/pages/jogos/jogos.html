@@ -1,11 +1,41 @@
-
 <main class="pagina">
   <a routerLink="/painel-aluno">← Voltar ao painel</a>
   <h1>Jogos matemáticos</h1>
   <p>Aprenda brincando e pratique suas habilidades.</p>
-  <section class="lista">
-    @for (jogo of jogos; track jogo) {
-      <article><h2>{{ jogo }}</h2><p>Desafie seus conhecimentos matemáticos.</p><button>Jogar</button></article>
-    }
-  </section>
+
+  @if (!jogoAtual) {
+    <section class="lista">
+      @for (jogo of jogos; track jogo) {
+        <article>
+          <h2>{{ jogo }}</h2>
+          <p>Desafie seus conhecimentos matemáticos.</p>
+          <button type="button" (click)="comecar(jogo)">Jogar</button>
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="partida" aria-live="polite">
+      <h2>{{ jogoAtual }}</h2>
+
+      @if (rodada <= 10) {
+        <p>Pergunta {{ rodada }} de 10. Pontos: {{ pontos }}</p>
+        <p>Tempo: {{ tempo }} s</p>
+        <p class="conta">{{ pergunta }}</p>
+
+        @for (opcao of opcoes; track opcao) {
+          <button type="button" [disabled]="escolha !== null" (click)="responder(opcao)">{{ opcao }}</button>
+        }
+
+        @if (escolha !== null) {
+          <p>{{ escolha === correta ? 'Acertou!' : (escolha === -1 ? 'Tempo esgotado! ' : '') + 'A resposta era ' + correta + '.' }}</p>
+          <button type="button" (click)="avancar()">Continuar</button>
+        }
+      } @else {
+        <p class="conta">{{ pontos }} pontos</p>
+        <button type="button" (click)="comecar(jogoAtual)">Jogar de novo</button>
+      }
+
+      <button type="button" (click)="voltar()">Escolher outro jogo</button>
+    </section>
+  }
 </main>
