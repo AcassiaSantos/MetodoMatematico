@@ -1,0 +1,26 @@
+@if (video(); as v) {
+  @if (incorporado(); as endereco) {
+    <iframe
+      [src]="endereco"
+      [title]="titulo()"
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+      allow="encrypted-media; picture-in-picture; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  } @else if (falhou()) {
+    <p class="falha">Seu navegador não conseguiu abrir este vídeo aqui.</p>
+  } @else {
+    <video controls preload="metadata" [src]="v.endereco" [attr.aria-label]="titulo()" (error)="falhou.set(true)"></video>
+  }
+
+  @if (v.tipo !== 'arquivo') {
+    <p class="externo">
+      Não abriu?
+      <a [href]="v.endereco" target="_blank" rel="noopener noreferrer">
+        {{ v.tipo === 'youtube' ? 'Assistir no YouTube' : 'Assistir em outra aba' }} ↗
+      </a>
+    </p>
+  }
+} @else {
+  <p class="falha">O endereço deste vídeo não é válido.</p>
+}

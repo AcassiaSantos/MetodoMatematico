@@ -77,8 +77,8 @@
           </span>
         </label>
 
-        <button type="submit">
-          Criar minha conta
+        <button type="submit" [disabled]="carregando()">
+          {{ carregando() ? 'Cadastrando...' : 'Criar minha conta' }}
         </button>
 
       </form>

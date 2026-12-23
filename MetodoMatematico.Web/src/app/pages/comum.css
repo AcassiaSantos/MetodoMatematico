@@ -1,0 +1,125 @@
+/* Elementos comuns às páginas internas, usados junto com o estilo de cada página. */
+.pagina,
+input,
+textarea {
+  box-sizing: border-box;
+}
+
+h2,
+h3,
+p,
+summary {
+  overflow-wrap: anywhere;
+}
+
+.aviso {
+  padding: 16px;
+  border-radius: 10px;
+  background: #f3eef9;
+  color: #65419a;
+}
+
+.aviso.erro {
+  background: #fdecf4;
+  color: #a8246a;
+}
+
+.situacao {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e2f4ea;
+  color: #1f6b42;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.situacao.pendente {
+  background: #fdecf4;
+  color: #a8246a;
+}
+
+.detalhe {
+  color: #777187;
+  font-size: 13px;
+}
+
+.texto {
+  white-space: pre-wrap;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.acoes button,
+.pagina .acoes button {
+  margin: 0;
+}
+
+button.secundario,
+.pagina button.secundario {
+  border: 1px solid #a98bd5;
+  background: white;
+  color: #65419a;
+}
+
+button.secundario:hover,
+.pagina button.secundario:hover {
+  background: #f3eef9;
+}
+
+button.perigo,
+.pagina button.perigo {
+  border-color: #e0a3c3;
+  color: #a8246a;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.secao {
+  margin-top: 45px;
+}
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  border-radius: 10px;
+  background: #24163f;
+}
+
+.tabela {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #ece6f5;
+  text-align: left;
+}
+
+th {
+  color: #8158b8;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .pagina {
+    margin: 20px auto;
+    padding: 18px;
+  }
+}

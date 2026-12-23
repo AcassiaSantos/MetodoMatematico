@@ -1,0 +1,137 @@
+:host {
+  font-family: Arial, sans-serif;
+  color: #29233d;
+}
+
+.mensagens {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 40px));
+}
+
+.mensagem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-left: 5px solid #2f9e63;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 30px #26134430;
+}
+
+.mensagem.erro {
+  border-left-color: #e85aa7;
+}
+
+.mensagem p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e2f4ea;
+  color: #1f6b42;
+  font-weight: bold;
+}
+
+.erro .icone {
+  background: #fdecf4;
+  color: #a8246a;
+}
+
+.mensagem button {
+  border: none;
+  background: transparent;
+  color: #777187;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 28px;
+  border: none;
+  border-radius: 18px;
+  color: inherit;
+  box-shadow: 0 20px 60px #26134455;
+  box-sizing: border-box;
+}
+
+dialog::backdrop {
+  background: #24163f99;
+}
+
+h2 {
+  margin: 0 0 10px;
+  color: #56338c;
+  font-size: 22px;
+}
+
+dialog p {
+  margin: 0 0 18px;
+  color: #777187;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid #ddd4e9;
+  border-radius: 9px;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.botoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.botoes button {
+  padding: 12px 20px;
+  border: 1px solid #7045a5;
+  border-radius: 9px;
+  background: #7045a5;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.botoes .cancelar {
+  background: white;
+  color: #65419a;
+}
+
+.botoes .perigo {
+  border-color: #b8327a;
+  background: #b8327a;
+}

@@ -1,8 +1,10 @@
 
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { apiUrl as buildApiUrl } from '../../core/api.config';
+import { Avisos } from '../../core/avisos';
 
 @Component({
   selector: 'app-cadastro-aluno',
@@ -17,35 +19,41 @@ export class CadastroAluno {
   senha = '';
   confirmarSenha = '';
   aceitouTermos = false;
-  carregando = false;
+  carregando = signal(false);
 
-  private apiUrl = 'https://localhost:7158/api/Auth/cadastro-aluno';
+  private apiUrl = buildApiUrl('/Auth/cadastro-aluno');
 
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private avisos: Avisos
   ) {}
 
   cadastrar(): void {
-    if (this.carregando) return;
+    if (this.carregando()) return;
 
     if (!this.nome.trim() || !this.email.trim() ||
         !this.senha || !this.confirmarSenha) {
-      alert('Preencha todos os campos.');
+      this.avisos.erro('Preencha todos os campos.');
+      return;
+    }
+
+    if (this.senha.length < 8) {
+      this.avisos.erro('A senha deve ter pelo menos 8 caracteres.');
       return;
     }
 
     if (this.senha !== this.confirmarSenha) {
-      alert('As senhas não coincidem.');
+      this.avisos.erro('As senhas não coincidem.');
       return;
     }
 
     if (!this.aceitouTermos) {
-      alert('Aceite os termos para continuar.');
+      this.avisos.erro('Aceite os termos para continuar.');
       return;
     }
 
-    this.carregando = true;
+    this.carregando.set(true);
 
     const dados = {
       nome: this.nome.trim(),
@@ -56,7 +64,7 @@ export class CadastroAluno {
 
     this.http.post(this.apiUrl, dados).subscribe({
       next: () => {
-        alert('Aluno cadastrado com sucesso!');
+        this.avisos.sucesso('Aluno cadastrado com sucesso!');
         this.router.navigate(['/login-aluno']);
       },
       error: (erro) => {
@@ -67,8 +75,8 @@ export class CadastroAluno {
           : erro.error?.mensagem || erro.error?.title ||
             'Não foi possível cadastrar. Verifique se a API está funcionando.';
 
-        alert(mensagem);
-        this.carregando = false;
+        this.avisos.erro(mensagem);
+        this.carregando.set(false);
       }
     });
   }

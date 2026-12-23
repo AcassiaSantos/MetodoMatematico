@@ -1,7 +1,10 @@
-
-import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { apiUrl } from '../../core/api.config';
+import { dataHora, mensagemErro } from '../../core/formato';
+import { PlayerVideo } from '../../core/player-video.component';
 
 interface VideoAula {
   id: number;
@@ -16,43 +19,32 @@ interface VideoAula {
 @Component({
   selector: 'app-videoaulas',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PlayerVideo],
   templateUrl: './videoaulas.html',
-  styleUrl: './videoaulas.css'
+  styleUrls: ['../comum.css', './videoaulas.css']
 })
 export class Videoaulas implements OnInit {
+  aulas = signal<VideoAula[]>([]);
+  carregando = signal(true);
+  erro = signal('');
 
-  aulas: VideoAula[] = [];
-  carregando = true;
-  erro = '';
+  dataHora = dataHora;
 
-  private apiUrl = 'https://localhost:7158/api/VideoAulas';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   ngOnInit(): void {
-    this.carregarVideoaulas();
+    this.carregar();
   }
 
-  carregarVideoaulas(): void {
-    this.http.get<VideoAula[]>(this.apiUrl).subscribe({
-      next: (resposta) => {
-        this.aulas = resposta;
-        this.carregando = false;
-      },
-      error: (erro) => {
-        console.error(erro);
-        this.erro = 'Não foi possível carregar as videoaulas.';
-        this.carregando = false;
-      }
-    });
-  }
-
-  obterUrlVideo(url: string): string {
-    if (url.startsWith('http')) {
-      return url;
+  async carregar(): Promise<void> {
+    this.carregando.set(true);
+    this.erro.set('');
+    try {
+      this.aulas.set(await firstValueFrom(this.http.get<VideoAula[]>(apiUrl('/VideoAulas'))));
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro, 'Não foi possível carregar as videoaulas.'));
+    } finally {
+      this.carregando.set(false);
     }
-
-    return `https://localhost:7158${url}`;
   }
 }

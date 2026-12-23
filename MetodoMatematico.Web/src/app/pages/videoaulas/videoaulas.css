@@ -49,3 +49,38 @@
   border: 1px dashed #ddd4e9;
   border-radius: 15px;
 }
+
+.lista article {
+  min-width: 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #eee8f5;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px #2613440d;
+}
+
+.lista h2 {
+  margin: 15px 0 8px;
+  font-size: 20px;
+}
+
+.lista button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #7045a5;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .videoaulas-page {
+    margin: 20px auto;
+    padding: 18px;
+  }
+
+  .lista {
+    grid-template-columns: 1fr;
+  }
+}

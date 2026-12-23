@@ -1,72 +1,186 @@
-
 <div class="admin-container">
   <aside class="sidebar">
     <div class="logo">π Método Matemático</div>
 
     <p class="menu-title">ADMINISTRAÇÃO</p>
 
-    <a href="#inicio">Visão geral</a>
-    <a href="#alunos">Gerenciar alunos</a>
-    <a href="#monitores">Gerenciar monitores</a>
-    <a href="#seguranca">Segurança</a>
+    <button type="button" class="link" (click)="irPara('inicio')">Visão geral</button>
+    <button type="button" class="link" (click)="irPara('alunos')">Gerenciar alunos</button>
+    <button type="button" class="link" (click)="irPara('monitores')">Gerenciar monitores</button>
+    <button type="button" class="link" (click)="irPara('publicacoes')">Moderar publicações</button>
+    <button type="button" class="link" (click)="irPara('seguranca')">Segurança</button>
+    <button type="button" class="link" (click)="irPara('plataforma')">Controle da plataforma</button>
 
     <button class="logout" (click)="sair()">Sair da plataforma</button>
   </aside>
 
   <main class="content">
-    <header>
+    <header id="inicio">
       <div>
         <span class="subtitle">ÁREA ADMINISTRATIVA</span>
         <h1>Painel do administrador</h1>
         <p>Gerencie os usuários da plataforma.</p>
       </div>
-      <div class="admin-badge">Administrador</div>
+      <div class="admin-badge">{{ administradorNome }}</div>
     </header>
 
-    <section id="inicio" class="welcome">
+    <section class="welcome">
       <h2>Bem-vindo à administração!</h2>
       <p>Controle os cadastros e acompanhe a organização do Método Matemático.</p>
     </section>
 
-    <section class="cards">
-      <article class="card">
-        <span>01</span>
-        <h3>Alunos</h3>
-        <p>Consulte e gerencie os perfis dos estudantes cadastrados.</p>
-        <a href="#alunos">Gerenciar alunos →</a>
-      </article>
+    @if (erro()) {
+      <p class="notice erro" role="alert">{{ erro() }}</p>
+      <div class="acoes"><button type="button" (click)="carregar()">Tentar novamente</button></div>
+    }
 
-      <article class="card">
-        <span>02</span>
-        <h3>Monitores</h3>
-        <p>Consulte e gerencie os perfis dos monitores.</p>
-        <a href="#monitores">Gerenciar monitores →</a>
-      </article>
+    @if (carregando()) {
+      <p class="notice">Carregando informações...</p>
+    } @else if (!erro()) {
+      <section class="cards">
+        <article class="card">
+          <span>Alunos</span>
+          <strong class="total">{{ alunos().length }}</strong>
+          <button type="button" class="link" (click)="irPara('alunos')">Gerenciar alunos →</button>
+        </article>
 
-      <article class="card">
-        <span>03</span>
-        <h3>Segurança</h3>
-        <p>Acompanhe suspensões e controle o acesso à plataforma.</p>
-        <a href="#seguranca">Ver controles →</a>
-      </article>
-    </section>
+        <article class="card">
+          <span>Monitores</span>
+          <strong class="total">{{ monitores().length }}</strong>
+          <button type="button" class="link" (click)="irPara('monitores')">Gerenciar monitores →</button>
+        </article>
 
-    <section id="alunos" class="management">
-      <h2>Gerenciamento de alunos</h2>
-      <p>Consulte os alunos cadastrados, suspenda ou reative acessos.</p>
-      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
-    </section>
+        <article class="card">
+          <span>Perfis suspensos</span>
+          <strong class="total">{{ suspensos() }}</strong>
+          <button type="button" class="link" (click)="irPara('seguranca')">Ver controles →</button>
+        </article>
+      </section>
 
-    <section id="monitores" class="management">
-      <h2>Gerenciamento de monitores</h2>
-      <p>Consulte os monitores cadastrados e gerencie suas permissões.</p>
-      <p class="notice">A listagem será carregada pela API na etapa de integração.</p>
-    </section>
+      @for (grupo of grupos(); track grupo.tipo) {
+        <section [id]="grupo.tipo" class="management">
+          <h2>{{ grupo.titulo }}</h2>
 
-    <section id="seguranca" class="management">
-      <h2>Segurança e controle</h2>
-      <p>Suspensões devem registrar o motivo e a data da alteração.</p>
-      <p class="notice">As ações administrativas serão conectadas à API.</p>
-    </section>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr><th>Nome</th><th>E-mail</th><th>Cadastro</th><th>Situação</th><th>Ações</th></tr>
+              </thead>
+              <tbody>
+                @for (u of grupo.usuarios; track u.id) {
+                  <tr>
+                    <td>{{ u.nome }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ data(u.dataCadastro) }}</td>
+                    <td><span class="situacao" [class.inativo]="!u.ativo">{{ situacao(u) }}</span></td>
+                    <td class="acoes">
+                      @if (u.ativo) {
+                        <button type="button" [disabled]="processando()" (click)="suspender(grupo.tipo, u)">Suspender</button>
+                      } @else {
+                        <button type="button" [disabled]="processando()" (click)="reativar(grupo.tipo, u)">Reativar</button>
+                      }
+                      @if (situacao(u) !== 'Excluído') {
+                        <button type="button" class="perigo" [disabled]="processando()" (click)="excluir(grupo.tipo, u)">Excluir</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5">Nenhum {{ grupo.singular }} cadastrado.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <section id="publicacoes" class="management">
+        <h2>Moderação de publicações</h2>
+        <p>Oculte ou republique o que os monitores enviaram. O que está oculto não aparece para os alunos.</p>
+
+        @for (grupo of gruposPublicacoes(); track grupo.tipo) {
+          <h3>{{ grupo.titulo }} ({{ grupo.itens.length }})</h3>
+
+          <div class="tabela" [id]="'mod-' + grupo.tipo">
+            <table>
+              <thead>
+                <tr><th>Título</th><th>Responsável</th><th>Disciplina</th><th>Data</th><th>Situação</th><th>Ações</th></tr>
+              </thead>
+              <tbody>
+                @for (p of grupo.itens; track p.id) {
+                  <tr>
+                    <td class="titulo">
+                      {{ p.titulo }}
+                      @if (p.texto || p.descricao) {
+                        <details><summary>Ver</summary><p class="texto">{{ p.texto || p.descricao }}</p></details>
+                      }
+                      @if (p.urlVideo && identificarVideo(p.urlVideo); as v) {
+                        <br><a [href]="v.endereco" target="_blank" rel="noopener noreferrer">
+                          {{ v.tipo === 'arquivo' ? 'Assistir' : v.tipo === 'youtube' ? 'Assistir no YouTube ↗' : 'Assistir (link externo) ↗' }}
+                        </a>
+                      }
+                    </td>
+                    <td>{{ p.nomeMonitor || '—' }}</td>
+                    <td>{{ p.materia || '—' }}</td>
+                    <td>{{ data(p.dataPublicacao || p.dataCriacao) }}</td>
+                    <td><span class="situacao" [class.inativo]="!p.publicado">{{ p.publicado ? 'Publicado' : 'Oculto' }}</span></td>
+                    <td class="acoes">
+                      <button type="button" [class.perigo]="p.publicado" [disabled]="processando()" (click)="moderar(grupo.tipo, p)">
+                        {{ p.publicado ? 'Ocultar' : 'Republicar' }}
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6">Nenhuma publicação.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section id="seguranca" class="management">
+        <h2>Segurança e controle</h2>
+        <p>Perfis sem acesso à plataforma, com o motivo e a data da alteração.</p>
+
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Perfil</th><th>Situação</th><th>Motivo</th><th>Data</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              @for (i of inativos(); track i.tipo + i.usuario.id) {
+                <tr>
+                  <td>{{ i.usuario.nome }}</td>
+                  <td class="perfil">{{ i.singular }}</td>
+                  <td><span class="situacao inativo">{{ situacao(i.usuario) }}</span></td>
+                  <td>{{ i.usuario.motivoSuspensao || '—' }}</td>
+                  <td>{{ data(i.usuario.dataAlteracaoStatus) }}</td>
+                  <td class="acoes">
+                    <button type="button" [disabled]="processando()" (click)="reativar(i.tipo, i.usuario)">Reativar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6">Nenhum perfil suspenso ou excluído.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="plataforma" class="management">
+        <h2>Controle da plataforma</h2>
+        <p>Resumo do que foi publicado e das dúvidas enviadas.</p>
+
+        <div class="resumo">
+          @for (item of plataforma(); track item.nome) {
+            <div>
+              <span>{{ item.nome }}</span>
+              <strong class="total">{{ item.total }}</strong>
+              <small>{{ item.detalhe }}</small>
+            </div>
+          }
+        </div>
+      </section>
+    }
   </main>
 </div>

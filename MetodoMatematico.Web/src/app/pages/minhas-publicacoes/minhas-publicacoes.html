@@ -1,0 +1,43 @@
+<section class="secao">
+  <h2>{{ titulo() }}</h2>
+
+  @if (carregando()) {
+    <p class="aviso">Carregando publicações...</p>
+  } @else if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+    <button type="button" (click)="carregar()">Tentar novamente</button>
+  } @else {
+    @for (item of itens(); track item.id) {
+      <article class="item">
+        <span class="situacao" [class.pendente]="!item.publicado">{{ item.publicado ? 'Publicado' : 'Oculto' }}</span>
+        <h3>{{ item.titulo }}</h3>
+        <p class="detalhe">
+          {{ item.materia || 'Sem disciplina' }}
+          @if (item.assunto) { · {{ item.assunto }} }
+          @if (item.tempoMinutos) { · {{ item.tempoMinutos }} min }
+          · {{ dataHora(item.dataPublicacao || item.dataCriacao) }}
+        </p>
+
+        @if (item.urlVideo && assistindo() === item.id) {
+          <app-player-video [url]="item.urlVideo" [titulo]="item.titulo" />
+        }
+
+        <div class="acoes">
+          @if (item.urlVideo) {
+            <button type="button" class="secundario" (click)="alternarVideo(item.id)">
+              {{ assistindo() === item.id ? 'Fechar vídeo' : 'Assistir' }}
+            </button>
+          }
+          <button type="button" class="secundario" (click)="editar.emit(item)">Editar</button>
+          @if (item.publicado) {
+            <button type="button" class="secundario perigo" [disabled]="ocultando() !== null" (click)="ocultar(item)">
+              {{ ocultando() === item.id ? 'Ocultando...' : 'Ocultar' }}
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p class="aviso">Você ainda não publicou nada aqui.</p>
+    }
+  }
+</section>

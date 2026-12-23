@@ -68,3 +68,7 @@
   cursor: pointer;
   font-weight: bold;
 }
+
+.secao-resposta {
+  margin-top: 15px;
+}

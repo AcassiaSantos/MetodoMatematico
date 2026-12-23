@@ -62,6 +62,117 @@ namespace MetodoMatematico.API.Controllers
             return Ok(monitores);
         }
 
+        [HttpGet("conteudos")]
+        public async Task<IActionResult> ListarConteudos()
+        {
+            var conteudos = await _context.Conteudos
+                .AsNoTracking()
+                .OrderByDescending(c => c.DataPublicacao)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Titulo,
+                    c.Texto,
+                    c.Materia,
+                    c.Assunto,
+                    c.DataPublicacao,
+                    c.Publicado,
+                    c.MonitorId,
+                    NomeMonitor = c.Monitor == null ? null : c.Monitor.Nome
+                })
+                .ToListAsync();
+
+            return Ok(conteudos);
+        }
+
+        [HttpPut("conteudos/{id:int}/publicacao")]
+        public async Task<IActionResult> ModerarConteudo(
+            int id, [FromBody] PublicacaoStatusDTO dto)
+        {
+            var conteudo = await _context.Conteudos.FindAsync(id);
+
+            if (conteudo == null)
+                return NotFound("Conteúdo não encontrado.");
+
+            conteudo.Publicado = dto.Publicado;
+            await _context.SaveChangesAsync();
+            return Ok(new { mensagem = "Status do conteúdo atualizado.", conteudo.Id, conteudo.Publicado });
+        }
+
+        [HttpGet("videoaulas")]
+        public async Task<IActionResult> ListarVideoaulas()
+        {
+            var videos = await _context.VideoAulas
+                .AsNoTracking()
+                .OrderByDescending(v => v.DataPublicacao)
+                .Select(v => new
+                {
+                    v.Id,
+                    v.Titulo,
+                    v.UrlVideo,
+                    v.Materia,
+                    v.Assunto,
+                    v.DataPublicacao,
+                    v.Publicado,
+                    v.MonitorId,
+                    NomeMonitor = v.Monitor == null ? null : v.Monitor.Nome
+                })
+                .ToListAsync();
+
+            return Ok(videos);
+        }
+
+        [HttpPut("videoaulas/{id:int}/publicacao")]
+        public async Task<IActionResult> ModerarVideoaula(
+            int id, [FromBody] PublicacaoStatusDTO dto)
+        {
+            var video = await _context.VideoAulas.FindAsync(id);
+
+            if (video == null)
+                return NotFound("Videoaula não encontrada.");
+
+            video.Publicado = dto.Publicado;
+            await _context.SaveChangesAsync();
+            return Ok(new { mensagem = "Status da videoaula atualizado.", video.Id, video.Publicado });
+        }
+
+        [HttpGet("simulados")]
+        public async Task<IActionResult> ListarSimulados()
+        {
+            var simulados = await _context.Simulados
+                .AsNoTracking()
+                .OrderByDescending(s => s.DataCriacao)
+                .Select(s => new
+                {
+                    s.Id,
+                    s.Titulo,
+                    s.Descricao,
+                    s.Materia,
+                    s.TempoMinutos,
+                    s.DataCriacao,
+                    s.Publicado,
+                    s.MonitorId,
+                    NomeMonitor = s.Monitor == null ? null : s.Monitor.Nome
+                })
+                .ToListAsync();
+
+            return Ok(simulados);
+        }
+
+        [HttpPut("simulados/{id:int}/publicacao")]
+        public async Task<IActionResult> ModerarSimulado(
+            int id, [FromBody] PublicacaoStatusDTO dto)
+        {
+            var simulado = await _context.Simulados.FindAsync(id);
+
+            if (simulado == null)
+                return NotFound("Simulado não encontrado.");
+
+            simulado.Publicado = dto.Publicado;
+            await _context.SaveChangesAsync();
+            return Ok(new { mensagem = "Status do simulado atualizado.", simulado.Id, simulado.Publicado });
+        }
+
         // SUSPENDER ALUNO
         [HttpPut("alunos/{id}/suspender")]
         public async Task<IActionResult> SuspenderAluno(

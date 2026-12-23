@@ -23,13 +23,61 @@ namespace MetodoMatematico.API.Services
             VideoAulaCadastroDTO dto)
         {
             var monitorExiste = await _context.Monitores
-                .AnyAsync(m => m.Id == dto.MonitorId);
+                .AnyAsync(m => m.Id == dto.MonitorId && m.Ativo);
 
             if (!monitorExiste)
                 return null;
 
-            if (dto.ArquivoVideo == null ||
-                dto.ArquivoVideo.Length == 0)
+            var temArquivo = dto.ArquivoVideo != null;
+            var temLink = !string.IsNullOrWhiteSpace(dto.UrlVideo);
+
+            if (temArquivo == temLink)
+                throw new ArgumentException(temArquivo
+                    ? "Envie um arquivo ou informe um link, não os dois."
+                    : "Envie um arquivo de vídeo ou informe um link.");
+
+            string urlVideo;
+            string? caminhoArquivo = null;
+
+            if (temLink)
+            {
+                urlVideo = VideoUrlValidador.Normalizar(dto.UrlVideo!);
+            }
+            else
+            {
+                (urlVideo, caminhoArquivo) =
+                    await SalvarArquivoAsync(dto.ArquivoVideo!);
+            }
+
+            var video = new VideoAula
+            {
+                Titulo = dto.Titulo,
+                UrlVideo = urlVideo,
+                Materia = dto.Materia,
+                Assunto = dto.Assunto,
+                MonitorId = dto.MonitorId
+            };
+
+            try
+            {
+                _context.VideoAulas.Add(video);
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                if (caminhoArquivo != null && File.Exists(caminhoArquivo))
+                    File.Delete(caminhoArquivo);
+
+                throw;
+            }
+
+            return await ConsultarPorIdAsync(video.Id);
+        }
+
+        private async Task<(string Url, string Caminho)> SalvarArquivoAsync(
+            IFormFile arquivo)
+        {
+            if (arquivo.Length == 0)
                 throw new ArgumentException("Selecione um vídeo.");
 
             var extensoesPermitidas = new[]
@@ -37,14 +85,14 @@ namespace MetodoMatematico.API.Services
                 ".mp4", ".webm", ".mov", ".avi"
             };
 
-            var extensao = Path.GetExtension(dto.ArquivoVideo.FileName)
+            var extensao = Path.GetExtension(arquivo.FileName)
                 .ToLowerInvariant();
 
             if (!extensoesPermitidas.Contains(extensao))
                 throw new ArgumentException(
                     "Formato inválido. Escolha MP4, WEBM, MOV ou AVI.");
 
-            if (dto.ArquivoVideo.Length > 500 * 1024 * 1024)
+            if (arquivo.Length > 500 * 1024 * 1024)
                 throw new ArgumentException(
                     "O vídeo deve ter no máximo 500 MB.");
 
@@ -62,32 +110,10 @@ namespace MetodoMatematico.API.Services
             await using (var stream = new FileStream(
                 caminhoArquivo, FileMode.Create))
             {
-                await dto.ArquivoVideo.CopyToAsync(stream);
+                await arquivo.CopyToAsync(stream);
             }
 
-            var video = new VideoAula
-            {
-                Titulo = dto.Titulo,
-                UrlVideo = $"/videos/{nomeArquivo}",
-                Materia = dto.Materia,
-                Assunto = dto.Assunto,
-                MonitorId = dto.MonitorId
-            };
-
-            try
-            {
-                _context.VideoAulas.Add(video);
-                await _context.SaveChangesAsync();
-            }
-            catch
-            {
-                if (File.Exists(caminhoArquivo))
-                    File.Delete(caminhoArquivo);
-
-                throw;
-            }
-
-            return await ConsultarPorIdAsync(video.Id);
+            return ($"/videos/{nomeArquivo}", caminhoArquivo);
         }
 
         public async Task<List<VideoAulaRespostaDTO>> ListarAsync()
@@ -123,6 +149,55 @@ namespace MetodoMatematico.API.Services
                     NomeMonitor = v.Monitor!.Nome
                 })
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<object>> ListarDoMonitorAsync(int monitorId)
+        {
+            return await _context.VideoAulas
+                .AsNoTracking()
+                .Where(v => v.MonitorId == monitorId)
+                .OrderByDescending(v => v.DataPublicacao)
+                .Select(v => (object)new
+                {
+                    v.Id,
+                    v.Titulo,
+                    v.UrlVideo,
+                    v.Materia,
+                    v.Assunto,
+                    v.DataPublicacao,
+                    v.Publicado
+                })
+                .ToListAsync();
+        }
+
+        public async Task<bool> AtualizarAsync(
+            int id, int monitorId, VideoAulaAtualizacaoDTO dto)
+        {
+            var video = await _context.VideoAulas
+                .FirstOrDefaultAsync(v => v.Id == id && v.MonitorId == monitorId);
+
+            if (video == null)
+                return false;
+
+            video.Titulo = dto.Titulo;
+            video.Materia = dto.Materia;
+            video.Assunto = dto.Assunto;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> OcultarAsync(int id, int monitorId)
+        {
+            var video = await _context.VideoAulas
+                .FirstOrDefaultAsync(v => v.Id == id && v.MonitorId == monitorId);
+
+            if (video == null)
+                return false;
+
+            video.Publicado = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

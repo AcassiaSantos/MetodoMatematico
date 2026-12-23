@@ -1,0 +1,26 @@
+.erro {
+  margin: 18px 0 0;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: #fdecf4;
+  color: #a8246a;
+  font-size: 13px;
+}
+
+button {
+  width: 100%;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.perfil {
+  margin-top: 12px;
+}
+
+.secundario {
+  background: transparent;
+  color: #512b81;
+}

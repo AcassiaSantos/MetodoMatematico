@@ -34,14 +34,22 @@
   letter-spacing: 1.5px;
 }
 
-.sidebar a {
+.link {
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar .link {
   color: #eee8fa;
   text-decoration: none;
   padding: 13px;
   border-radius: 9px;
 }
 
-.sidebar a:hover {
+.sidebar .link:hover {
   background: #49316f;
 }
 
@@ -57,6 +65,7 @@
 
 .content {
   flex: 1;
+  min-width: 0;
   padding: 40px;
   max-width: 1400px;
   margin: 0 auto;
@@ -136,7 +145,8 @@ header p,
   line-height: 1.6;
 }
 
-.card a {
+.card .link {
+  padding: 0;
   display: inline-block;
   margin-top: 10px;
   color: #7045a5;
@@ -156,6 +166,111 @@ header p,
   font-size: 14px;
 }
 
+.notice.erro {
+  background: #fdecf4;
+  color: #a8246a;
+}
+
+.total {
+  display: block;
+  margin: 10px 0 4px;
+  color: #3d2766;
+  font-size: 34px;
+}
+
+.tabela {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #ece6f5;
+  text-align: left;
+}
+
+th {
+  color: #8158b8;
+  font-size: 12px;
+}
+
+.perfil {
+  text-transform: capitalize;
+}
+
+.situacao {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e2f4ea;
+  color: #1f6b42;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.situacao.inativo {
+  background: #fdecf4;
+  color: #a8246a;
+}
+
+.acoes {
+  white-space: nowrap;
+}
+
+.acoes button {
+  margin-right: 6px;
+  padding: 7px 12px;
+  border: 1px solid #a98bd5;
+  border-radius: 8px;
+  background: white;
+  color: #65419a;
+  cursor: pointer;
+}
+
+.acoes button.perigo {
+  border-color: #e0a3c3;
+  color: #a8246a;
+}
+
+.acoes button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.titulo {
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+.titulo a,
+.titulo summary {
+  color: #7045a5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.titulo .texto {
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.resumo span,
+.resumo small {
+  color: #777187;
+}
+
 @media (max-width: 850px) {
   .admin-container {
     flex-direction: column;
@@ -171,6 +286,7 @@ header p,
   }
 
   .content {
+    width: 100%;
     padding: 25px 18px;
   }
 

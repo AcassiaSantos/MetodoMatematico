@@ -18,7 +18,12 @@ artifacts/
 # Configurações locais e segredos
 appsettings.Development.json
 appsettings.*.json
+!appsettings.Example.json
 secrets.json
+backup/
+
+# Vídeos enviados pelos usuários (os demais arquivos de wwwroot são versionados)
+/MetodoMatematico.API/wwwroot/videos/
 
 # Logs e arquivos temporários
 *.log

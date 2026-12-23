@@ -18,7 +18,7 @@ namespace MetodoMatematico.API.Services
         public async Task<Simulado?> CriarAsync(SimuladoCadastroDTO dto)
         {
             var monitorExiste = await _context.Monitores
-                .AnyAsync(m => m.Id == dto.MonitorId);
+                .AnyAsync(m => m.Id == dto.MonitorId && m.Ativo);
 
             if (!monitorExiste)
                 return null;
@@ -80,6 +80,77 @@ namespace MetodoMatematico.API.Services
                     }).ToList()
                 })
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<object>> HistoricoPorAlunoAsync(int alunoId)
+        {
+            return await _context.TentativasSimulado
+                .AsNoTracking()
+                .Where(t => t.AlunoId == alunoId)
+                .OrderByDescending(t => t.DataRealizacao)
+                .Select(t => (object)new
+                {
+                    t.Id,
+                    t.AlunoId,
+                    t.SimuladoId,
+                    TituloSimulado = t.Simulado == null ? null : t.Simulado.Titulo,
+                    t.Acertos,
+                    t.Erros,
+                    t.Pontuacao,
+                    t.TempoGastoSegundos,
+                    t.DataRealizacao
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<object>> ListarDoMonitorAsync(int monitorId)
+        {
+            return await _context.Simulados
+                .AsNoTracking()
+                .Where(s => s.MonitorId == monitorId)
+                .OrderByDescending(s => s.DataCriacao)
+                .Select(s => (object)new
+                {
+                    s.Id,
+                    s.Titulo,
+                    s.Descricao,
+                    s.Materia,
+                    s.TempoMinutos,
+                    s.DataCriacao,
+                    s.Publicado
+                })
+                .ToListAsync();
+        }
+
+        public async Task<bool> AtualizarAsync(
+            int id, int monitorId, SimuladoAtualizacaoDTO dto)
+        {
+            var simulado = await _context.Simulados
+                .FirstOrDefaultAsync(s => s.Id == id && s.MonitorId == monitorId);
+
+            if (simulado == null)
+                return false;
+
+            simulado.Titulo = dto.Titulo;
+            simulado.Descricao = dto.Descricao;
+            simulado.Materia = dto.Materia;
+            simulado.TempoMinutos = dto.TempoMinutos;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> OcultarAsync(int id, int monitorId)
+        {
+            var simulado = await _context.Simulados
+                .FirstOrDefaultAsync(s => s.Id == id && s.MonitorId == monitorId);
+
+            if (simulado == null)
+                return false;
+
+            simulado.Publicado = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

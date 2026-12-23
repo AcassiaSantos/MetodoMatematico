@@ -1,17 +1,46 @@
-
 <main class="pagina">
   <a routerLink="/painel-monitor">← Voltar ao painel</a>
   <h1>Dúvidas dos alunos</h1>
   <p>Consulte as perguntas e ajude os estudantes.</p>
 
-  <section class="duvida">
-    <h2>Caixa de dúvidas</h2>
-    <p>As perguntas dos alunos aparecerão aqui após a conexão com a API.</p>
+  @if (carregando()) {
+    <p class="aviso">Carregando dúvidas...</p>
+  } @else if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+    <button type="button" (click)="carregar()">Tentar novamente</button>
+  } @else {
+    <div class="acoes">
+      <button type="button" [class.secundario]="mostrarRespondidas()" (click)="mostrarRespondidas.set(false)">
+        Aguardando resposta ({{ pendentes().length }})
+      </button>
+      <button type="button" [class.secundario]="!mostrarRespondidas()" (click)="mostrarRespondidas.set(true)">
+        Respondidas ({{ respondidas().length }})
+      </button>
+    </div>
 
-    <label>Resposta</label>
-    <textarea [(ngModel)]="resposta" name="resposta"
-      placeholder="Escreva sua explicação..."></textarea>
+    @for (d of visiveis(); track d.id) {
+      <section class="duvida secao">
+        <span class="detalhe">{{ d.aluno?.nome || 'Aluno' }} · {{ dataHora(d.dataEnvio) }}</span>
+        <h2 class="texto">{{ d.pergunta }}</h2>
 
-    <button (click)="responder()">Enviar resposta</button>
-  </section>
+        @for (r of d.respostas; track r.id) {
+          <div class="aviso">
+            <strong>{{ r.monitor?.nome || 'Monitor' }}</strong>
+            <span class="detalhe"> · {{ dataHora(r.dataResposta) }}</span>
+            <p class="texto">{{ r.texto }}</p>
+          </div>
+        }
+
+        <label [for]="'resposta' + d.id">{{ d.respondida ? 'Complementar resposta' : 'Resposta' }}</label>
+        <textarea [id]="'resposta' + d.id" [name]="'resposta' + d.id" [(ngModel)]="respostas[d.id]"
+          placeholder="Escreva sua explicação..."></textarea>
+
+        <button type="button" [disabled]="enviando() !== null" (click)="responder(d)">
+          {{ enviando() === d.id ? 'Enviando...' : 'Enviar resposta' }}
+        </button>
+      </section>
+    } @empty {
+      <p class="aviso secao">{{ mostrarRespondidas() ? 'Nenhuma dúvida respondida ainda.' : 'Nenhuma dúvida aguardando resposta.' }}</p>
+    }
+  }
 </main>

@@ -1,8 +1,36 @@
-
 <main class="pagina">
   <a routerLink="/painel-aluno">← Voltar ao painel</a>
   <h1>Tire suas dúvidas</h1>
   <p>Envie sua pergunta para os monitores.</p>
-  <textarea [(ngModel)]="pergunta" placeholder="Escreva sua dúvida..."></textarea>
-  <button (click)="enviar()">Enviar dúvida</button>
+  <textarea [(ngModel)]="pergunta" aria-label="Sua dúvida" placeholder="Escreva sua dúvida..."></textarea>
+  <button type="button" [disabled]="enviando()" (click)="enviar()">{{ enviando() ? 'Enviando...' : 'Enviar dúvida' }}</button>
+
+  <h2 class="secao">Minhas dúvidas</h2>
+
+  @if (carregando()) {
+    <p class="aviso">Carregando dúvidas...</p>
+  } @else if (erro()) {
+    <p class="aviso erro">{{ erro() }}</p>
+    <button type="button" (click)="carregar()">Tentar novamente</button>
+  } @else {
+    <section class="lista">
+      @for (d of duvidas(); track d.id) {
+        <article>
+          <span class="situacao" [class.pendente]="!d.respondida">{{ d.respondida ? 'Respondida' : 'Aguardando resposta' }}</span>
+          <h3 class="texto">{{ d.pergunta }}</h3>
+          <span class="detalhe">Enviada em {{ dataHora(d.dataEnvio) }}</span>
+
+          @for (r of d.respostas; track r.id) {
+            <div class="aviso secao-resposta">
+              <strong>{{ r.monitor?.nome || 'Monitor' }}</strong>
+              <span class="detalhe"> · {{ dataHora(r.dataResposta) }}</span>
+              <p class="texto">{{ r.texto }}</p>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="aviso">Você ainda não enviou nenhuma dúvida.</p>
+      }
+    </section>
+  }
 </main>

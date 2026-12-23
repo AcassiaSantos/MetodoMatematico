@@ -27,7 +27,8 @@ Desenvolver uma plataforma que permita aos alunos estudar matemática, praticar 
 
 - Cadastro e login
 - Acesso à área do monitor
-- Publicação de conteúdos escritos e videoaulas
+- Publicação, edição e ocultação de conteúdos escritos e videoaulas
+- Videoaulas por envio de arquivo ou por link (YouTube ou vídeo em HTTPS)
 - Criação de simulados e questões
 - Acompanhamento e resposta às dúvidas dos alunos
 
@@ -37,6 +38,7 @@ Desenvolver uma plataforma que permita aos alunos estudar matemática, praticar 
 - Listagem de alunos e monitores
 - Suspensão e reativação de usuários
 - Exclusão lógica de perfis
+- Moderação de conteúdos, videoaulas e simulados (ocultar e republicar)
 - Controle e gerenciamento da plataforma
 
 ## Regras de negócio
@@ -78,9 +80,9 @@ O sistema utiliza MySQL. Entre as entidades estão: Alunos, Monitores, Administr
 ### 1. Requisitos
 
 - .NET SDK 10
-- Node.js
+- Node.js `^22.22.3`, `^24.15.0` ou `^26.0.0` (exigido pelo Angular 22)
 - Angular CLI
-- MySQL Server
+- MySQL Server na porta 3306
 - Visual Studio ou Visual Studio Code
 
 ### 2. Clonar o repositório
@@ -92,14 +94,19 @@ cd MetodoMatematico
 
 ### 3. Executar a API (back-end)
 
-Configure a conexão com o MySQL em `MetodoMatematico.API/appsettings.json`, usando suas credenciais locais:
+Configure a conexão com o MySQL, o JWT e o administrador inicial com User Secrets. Não grave senhas em arquivos versionados.
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=MetodoMatematico;User=SEU_USUARIO;Password=SUA_SENHA"
-  }
-}
+O arquivo `MetodoMatematico.API/appsettings.Example.json` mostra apenas o formato das chaves.
+
+```bash
+cd MetodoMatematico.API
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=MetodoMatematico;User=SEU_USUARIO;Password=SUA_SENHA"
+dotnet user-secrets set "Jwt:Key" "SUA_CHAVE_JWT_COM_PELO_MENOS_32_CARACTERES"
+dotnet user-secrets set "Jwt:Issuer" "MetodoMatematico.API"
+dotnet user-secrets set "Jwt:Audience" "MetodoMatematico.Web"
+dotnet user-secrets set "Admin:Email" "SEU_EMAIL_ADMIN"
+dotnet user-secrets set "Admin:Nome" "Administrador"
+dotnet user-secrets set "Admin:Senha" "SUA_SENHA_ADMIN"
 ```
 
 **Pelo Visual Studio:** abra o projeto `MetodoMatematico.API`, execute `Update-Database` no Console do Gerenciador de Pacotes e inicie a aplicação.
@@ -124,6 +131,10 @@ ng serve
 ```
 
 Acesse: `http://localhost:4200`
+
+Alunos, monitores e administradores entram pela mesma tela: `http://localhost:4200/entrar`
+
+O endereço da API usado pelo site fica em `MetodoMatematico.Web/src/app/core/api.config.ts`.
 
 ## Documentação da API
 

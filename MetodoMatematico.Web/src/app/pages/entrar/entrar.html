@@ -1,0 +1,97 @@
+<div class="login-page">
+
+  <a class="back-link" routerLink="/">
+    ← Voltar ao início
+  </a>
+
+  <div class="login-container">
+
+    <div class="login-brand">
+      <div class="brand-icon">π</div>
+
+      <h1>Método <strong>Matemático</strong></h1>
+
+      <p>Aprenda. Pratique. Evolua.</p>
+    </div>
+
+    <div class="login-card">
+
+      @if (contas().length) {
+        <span class="eyebrow">ESCOLHA O PERFIL</span>
+
+        <h2>Como deseja entrar?</h2>
+
+        <p class="description">
+          Seu e-mail está cadastrado em mais de um perfil.
+        </p>
+
+        @for (conta of contas(); track conta.perfil) {
+          <button type="button" class="perfil" (click)="acessar(conta)">
+            Entrar como {{ conta.perfil }}
+          </button>
+        }
+
+        <button type="button" class="perfil secundario" (click)="voltar()">
+          Usar outra conta
+        </button>
+      } @else {
+        <span class="eyebrow">ACESSO À PLATAFORMA</span>
+
+        <h2>Bem-vindo de volta!</h2>
+
+        <p class="description">
+          Alunos, monitores e administradores entram por aqui.
+        </p>
+
+        <form (ngSubmit)="entrar()">
+
+          <label for="email">E-mail</label>
+
+          <input
+            id="email"
+            type="email"
+            name="email"
+            autocomplete="username"
+            placeholder="Digite seu e-mail"
+            [(ngModel)]="email"
+            required
+          />
+
+          <label for="senha">Senha</label>
+
+          <input
+            id="senha"
+            type="password"
+            name="senha"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+            [(ngModel)]="senha"
+            required
+          />
+
+          @if (erro()) {
+            <p class="erro" role="alert">{{ erro() }}</p>
+          }
+
+          <button type="submit" [disabled]="carregando()">
+            {{ carregando() ? 'Entrando...' : 'Entrar na plataforma' }}
+          </button>
+
+        </form>
+
+        <p class="register">
+          Ainda não tem uma conta? Cadastre-se como
+          <a routerLink="/cadastro-aluno">aluno</a> ou
+          <a routerLink="/cadastro-monitor">monitor</a>
+        </p>
+      }
+
+    </div>
+
+    <p class="footer-text">
+      Seu futuro começa com conhecimento.
+    </p>
+
+  </div>
+
+</div>

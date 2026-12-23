@@ -1,68 +1,112 @@
-
 <main class="pagina">
 
   <a routerLink="/painel-monitor">← Voltar ao painel</a>
 
-  <h1>Publicar videoaula</h1>
+  <h1>{{ editando() ? 'Editar videoaula' : 'Publicar videoaula' }}</h1>
 
-  <p>Escolha um vídeo do seu computador e compartilhe seu conhecimento.</p>
+  <p>Envie um vídeo do seu computador ou adicione um link e compartilhe seu conhecimento.</p>
 
-  <form (ngSubmit)="publicar()">
+  <form (ngSubmit)="salvar()">
 
-    <label>Título da videoaula</label>
+    <label for="titulo">Título da videoaula</label>
     <input
+      id="titulo"
       type="text"
       name="titulo"
       [(ngModel)]="titulo"
+      maxlength="150"
       placeholder="Ex.: Introdução às frações"
       required
     >
 
-    <label>Matéria</label>
+    <label for="materia">Matéria</label>
     <input
+      id="materia"
       type="text"
       name="materia"
       [(ngModel)]="materia"
+      maxlength="100"
       placeholder="Ex.: Matemática"
     >
 
-    <label>Assunto</label>
+    <label for="assunto">Assunto</label>
     <input
+      id="assunto"
       type="text"
       name="assunto"
       [(ngModel)]="assunto"
+      maxlength="100"
       placeholder="Ex.: Frações"
     >
 
-    <label>Escolha seu vídeo</label>
-
-    <input
-      type="file"
-      accept="video/mp4,video/webm,video/quicktime,video/x-msvideo"
-      (change)="selecionarVideo($event)"
-      required
-    >
-
-    @if (arquivoVideo) {
-      <p>Vídeo selecionado: {{ arquivoVideo.name }}</p>
+    @if (editando()) {
+      <p class="aviso">O vídeo não pode ser trocado. Para usar outro vídeo, publique uma nova videoaula.</p>
+    } @else {
+      <fieldset class="origem">
+        <legend>Como deseja adicionar o vídeo?</legend>
+        <label [class.marcada]="origem() === 'arquivo'">
+          <input type="radio" name="origem" value="arquivo" [(ngModel)]="origem" [disabled]="salvando()">
+          Enviar arquivo
+        </label>
+        <label [class.marcada]="origem() === 'link'">
+          <input type="radio" name="origem" value="link" [(ngModel)]="origem" [disabled]="salvando()">
+          Adicionar link
+        </label>
+      </fieldset>
     }
 
-    @if (videoPreview) {
+    @if (!editando() && origem() === 'link') {
+      <label for="link">Link do vídeo</label>
+      <input
+        id="link"
+        type="url"
+        name="link"
+        [(ngModel)]="link"
+        maxlength="500"
+        placeholder="Ex.: https://www.youtube.com/watch?v=..."
+      >
+      <p class="detalhe">Aceita vídeos do YouTube e links https:// que terminem em MP4, M4V, WEBM ou OGV.</p>
+
+      @if (linkValido()) {
+        <div class="preview">
+          <h3>Prévia do vídeo</h3>
+          <app-player-video [url]="link()" titulo="Prévia do vídeo" />
+        </div>
+      } @else if (link().trim()) {
+        <p class="aviso erro">Este link não pode ser usado. Confira se é de um vídeo e começa com https://.</p>
+      }
+    }
+
+    @if (!editando() && origem() === 'arquivo') {
+      <label for="arquivo">Escolha seu vídeo</label>
+
+      <input
+        #arquivo
+        id="arquivo"
+        type="file"
+        accept=".mp4,.webm,.mov,.avi"
+        (change)="selecionarVideo($event)"
+      >
+
+      <p class="detalhe">Até 500 MB. Prefira MP4 ou WEBM: MOV e AVI podem não abrir no navegador dos alunos.</p>
+    }
+
+    @if (origem() === 'arquivo' && videoPreview(); as preview) {
       <div class="preview">
         <h3>Prévia do vídeo</h3>
-
-        <video
-          [src]="videoPreview"
-          controls
-          width="100%">
-        </video>
+        <video [src]="preview" controls></video>
       </div>
     }
 
-    <button type="submit" [disabled]="carregando">
-      {{ carregando ? 'Enviando vídeo...' : 'Publicar videoaula' }}
+    <button type="submit" [disabled]="salvando()">
+      {{ salvando() ? (editando() || origem() === 'link' ? 'Salvando...' : 'Enviando vídeo...') : editando() ? 'Salvar alterações' : 'Publicar videoaula' }}
     </button>
+    @if (editando()) {
+      <button type="button" class="secundario" [disabled]="salvando()" (click)="limpar()">Cancelar edição</button>
+    }
 
   </form>
+
+  <app-minhas-publicacoes recurso="/VideoAulas" titulo="Minhas videoaulas" (editar)="editar($event)" />
 
 </main>

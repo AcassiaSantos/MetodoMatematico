@@ -1,22 +1,83 @@
-
 <main class="pagina">
   <a routerLink="/painel-monitor">← Voltar ao painel</a>
-  <h1>Criar simulado</h1>
+  <h1>{{ editando() ? 'Editar simulado' : 'Criar simulado' }}</h1>
   <p>Prepare avaliações para os estudantes.</p>
 
-  <form (ngSubmit)="criar()">
-    <label>Nome do simulado</label>
-    <input name="titulo" [(ngModel)]="titulo" required>
+  <form (ngSubmit)="salvar()">
+    <label for="titulo">Nome do simulado</label>
+    <input id="titulo" name="titulo" [(ngModel)]="titulo" maxlength="150" required>
 
-    <label>Disciplina</label>
-    <input name="disciplina" [(ngModel)]="disciplina" required>
+    <label for="disciplina">Disciplina</label>
+    <input id="disciplina" name="disciplina" [(ngModel)]="disciplina" maxlength="100" required>
 
-    <label>Descrição</label>
-    <textarea name="descricao" [(ngModel)]="descricao"></textarea>
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" [(ngModel)]="descricao" maxlength="500"></textarea>
 
-    <label>Tempo de duração (minutos)</label>
-    <input type="number" name="tempo" [(ngModel)]="tempo" min="1">
+    <label for="tempo">Tempo de duração (minutos)</label>
+    <input id="tempo" type="number" name="tempo" [(ngModel)]="tempo" min="1" max="180">
 
-    <button type="submit">Criar simulado</button>
+    @if (editando(); as atual) {
+      <div class="aviso">
+        @if (atual.questoes === null) {
+          As questões já gravadas só aparecem aqui enquanto o simulado está publicado.
+        } @else {
+          <strong>Questões já gravadas: {{ atual.questoes.length }}</strong>
+          <ol>
+            @for (enunciado of atual.questoes; track $index) {
+              <li>{{ enunciado }}</li>
+            }
+          </ol>
+        }
+      </div>
+    }
+
+    @for (q of questoes(); track q.chave; let i = $index) {
+      <fieldset class="questao">
+        <legend>{{ editando() ? 'Nova questão' : 'Questão' }} {{ i + 1 }}</legend>
+
+        <label [for]="'enunciado' + q.chave">Enunciado</label>
+        <textarea [id]="'enunciado' + q.chave" [name]="'enunciado' + q.chave" [(ngModel)]="q.enunciado"></textarea>
+
+        <label [for]="'dificuldade' + q.chave">Dificuldade</label>
+        <select [id]="'dificuldade' + q.chave" [name]="'dificuldade' + q.chave" [(ngModel)]="q.dificuldade">
+          <option>Fácil</option>
+          <option>Médio</option>
+          <option>Difícil</option>
+        </select>
+
+        <p class="detalhe">Escreva as alternativas e marque a correta.</p>
+
+        @for (a of q.alternativas; track a; let j = $index) {
+          <div class="alternativa">
+            <input type="radio" [name]="'correta' + q.chave" [value]="j" [(ngModel)]="q.correta"
+              [attr.aria-label]="'Alternativa ' + (j + 1) + ' é a correta'">
+            <input type="text" [name]="'alternativa' + q.chave + '-' + j" [(ngModel)]="a.texto"
+              [ngModelOptions]="{ standalone: true }" [placeholder]="'Alternativa ' + (j + 1)">
+            @if (q.alternativas.length > 2) {
+              <button type="button" class="secundario" [attr.aria-label]="'Remover alternativa ' + (j + 1)"
+                (click)="removerAlternativa(q, j)">×</button>
+            }
+          </div>
+        }
+
+        <div class="acoes">
+          @if (q.alternativas.length < 6) {
+            <button type="button" class="secundario" (click)="q.alternativas.push({ texto: '' })">+ Alternativa</button>
+          }
+          <button type="button" class="secundario perigo" (click)="removerQuestao(q)">Remover questão</button>
+        </div>
+      </fieldset>
+    }
+
+    <button type="button" class="secundario" [disabled]="salvando()" (click)="adicionarQuestao()">+ Adicionar questão</button>
+
+    <button type="submit" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando...' : editando() ? 'Salvar alterações' : 'Publicar simulado' }}
+    </button>
+    @if (editando()) {
+      <button type="button" class="secundario" [disabled]="salvando()" (click)="limpar()">Cancelar edição</button>
+    }
   </form>
+
+  <app-minhas-publicacoes recurso="/Simulados" listagem="meus" titulo="Meus simulados" (editar)="editar($event)" />
 </main>

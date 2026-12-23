@@ -79,3 +79,43 @@ button:hover {
     margin: 20px auto;
   }
 }
+
+.origem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.origem legend {
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.origem label {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #ddd4e9;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.origem label.marcada {
+  border-color: #7045a5;
+  background: #f3eef9;
+  color: #56338c;
+}
+
+.origem input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: #7045a5;
+}

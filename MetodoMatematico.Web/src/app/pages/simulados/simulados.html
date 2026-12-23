@@ -1,11 +1,98 @@
-
 <main class="pagina">
-  <a routerLink="/painel-aluno">← Voltar ao painel</a>
-  <h1>Provas e simulados</h1>
-  <p>Pratique seus conhecimentos e acompanhe sua evolução.</p>
-  <section class="lista">
-    @for (simulado of simulados; track simulado) {
-      <article><h2>{{ simulado }}</h2><p>Responda às questões e envie para correção do professor.</p><button>Iniciar simulado</button></article>
+  @if (!prova()) {
+    <a routerLink="/painel-aluno">← Voltar ao painel</a>
+    <h1>Provas e simulados</h1>
+    <p>Pratique seus conhecimentos e acompanhe sua evolução.</p>
+
+    @if (carregando()) {
+      <p class="aviso">Carregando simulados...</p>
+    } @else if (erro()) {
+      <p class="aviso erro">{{ erro() }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    } @else {
+      <section class="lista">
+        @for (s of simulados(); track s.id) {
+          <article>
+            <h2>{{ s.titulo }}</h2>
+            <p class="detalhe">{{ s.materia || 'Matemática' }} · {{ s.tempoMinutos }} min</p>
+            <p>{{ s.descricao || 'Responda às questões e veja seu resultado na hora.' }}</p>
+            <button type="button" [disabled]="abrindo() !== null" (click)="iniciar(s.id)">
+              {{ abrindo() === s.id ? 'Abrindo...' : 'Iniciar simulado' }}
+            </button>
+          </article>
+        } @empty {
+          <p class="aviso">Nenhum simulado disponível por enquanto.</p>
+        }
+      </section>
+
+      <section class="secao" id="historico">
+        <h2>Meu histórico</h2>
+        @if (historico().length) {
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr><th>Simulado</th><th>Nota</th><th>Acertos</th><th>Erros</th><th>Tempo</th><th>Data</th></tr>
+              </thead>
+              <tbody>
+                @for (t of historico(); track t.id) {
+                  <tr>
+                    <td>{{ t.tituloSimulado || 'Simulado' }}</td>
+                    <td><strong>{{ t.pontuacao }}%</strong></td>
+                    <td>{{ t.acertos }}</td>
+                    <td>{{ t.erros }}</td>
+                    <td>{{ duracao(t.tempoGastoSegundos) }}</td>
+                    <td>{{ dataHora(t.dataRealizacao) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="aviso">Você ainda não realizou nenhum simulado.</p>
+        }
+      </section>
     }
-  </section>
+  } @else if (resultado()) {
+    <h1>Resultado: {{ prova()!.titulo }}</h1>
+    <section class="resultado">
+      <p class="nota">{{ resultado()!.pontuacao }}%</p>
+      <p>{{ resultado()!.acertos }} acerto(s) e {{ resultado()!.erros }} erro(s) em {{ duracao(resultado()!.tempoGastoSegundos) }}.</p>
+      <button type="button" (click)="fechar()">Ver simulados e histórico</button>
+    </section>
+  } @else {
+    <h1>{{ prova()!.titulo }}</h1>
+
+    <div class="barra" [class.urgente]="restante() <= 60">
+      <strong role="timer">Tempo: {{ duracao(restante()) }}</strong>
+      <span>{{ respondidas() }} de {{ prova()!.questoes.length }} respondidas</span>
+    </div>
+
+    @if (esgotado() && !completa()) {
+      <p class="aviso erro">
+        O tempo terminou antes de todas as questões serem respondidas. Por isso, esta tentativa não pode ser corrigida nem registrada.
+      </p>
+    }
+
+    @for (q of prova()!.questoes; track q.id; let i = $index) {
+      <fieldset class="questao" [disabled]="esgotado() || enviando()">
+        <legend>Questão {{ i + 1 }} · {{ q.dificuldade }}</legend>
+        <p class="texto">{{ q.enunciado }}</p>
+        @for (a of q.alternativas; track a.id) {
+          <label class="opcao" [class.marcada]="respostas()[q.id] === a.id">
+            <input type="radio" [name]="'questao' + q.id" [checked]="respostas()[q.id] === a.id" (change)="escolher(q.id, a.id)">
+            {{ a.texto }}
+          </label>
+        }
+      </fieldset>
+    }
+
+    <div class="acoes">
+      @if (!esgotado() || completa()) {
+        <button type="button" [disabled]="enviando()" (click)="enviar()">{{ enviando() ? 'Enviando...' : 'Enviar respostas' }}</button>
+        <button type="button" class="secundario" [disabled]="enviando()" (click)="desistir()">Sair do simulado</button>
+      } @else {
+        <button type="button" (click)="fechar()">Voltar aos simulados</button>
+      }
+    </div>
+  }
 </main>

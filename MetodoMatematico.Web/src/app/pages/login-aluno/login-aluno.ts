@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { apiUrl as buildApiUrl } from '../../core/api.config';
+import { Avisos } from '../../core/avisos';
 
 @Component({
   selector: 'app-login-aluno',
@@ -13,22 +15,23 @@ import { HttpClient } from '@angular/common/http';
 export class LoginAluno {
   email = '';
   senha = '';
-  carregando = false;
+  carregando = signal(false);
 
-  private apiUrl = 'https://localhost:7158/api/Auth';
+  private apiUrl = buildApiUrl('/Auth');
 
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private avisos: Avisos
   ) {}
 
   entrar(): void {
     if (!this.email.trim() || !this.senha) {
-      alert('Preencha seu e-mail e sua senha.');
+      this.avisos.erro('Preencha seu e-mail e sua senha.');
       return;
     }
 
-    this.carregando = true;
+    this.carregando.set(true);
 
     const dados = {
       email: this.email.trim(),
@@ -38,8 +41,8 @@ export class LoginAluno {
     this.http.post<any>(`${this.apiUrl}/login-aluno`, dados).subscribe({
       next: (resposta) => {
         if (!resposta.token || !resposta.id) {
-          alert('A API não retornou os dados esperados.');
-          this.carregando = false;
+          this.avisos.erro('A API não retornou os dados esperados.');
+          this.carregando.set(false);
           return;
         }
 
@@ -53,21 +56,21 @@ export class LoginAluno {
           if (!navegou) {
             console.error('A navegação para /painel-aluno foi bloqueada.');
           }
-          this.carregando = false;
+          this.carregando.set(false);
         });
       },
 
       error: (erro) => {
         console.error('Erro no login:', erro);
 
-        alert(
+        this.avisos.erro(
           erro.error?.mensagem ||
           erro.error?.message ||
           (typeof erro.error === 'string' ? erro.error : '') ||
           'Não foi possível realizar o login. Verifique seus dados e tente novamente.'
         );
 
-        this.carregando = false;
+        this.carregando.set(false);
       }
     });
   }
