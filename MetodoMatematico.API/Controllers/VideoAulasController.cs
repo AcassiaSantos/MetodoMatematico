@@ -57,6 +57,43 @@ namespace MetodoMatematico.API.Controllers
             return Ok(videos);
         }
 
+        [Authorize(Roles = "Monitor")]
+        [HttpGet("minhas")]
+        public async Task<IActionResult> ListarMinhas()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            return Ok(await _videoAulaService.ListarDoMonitorAsync(monitorId));
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Atualizar(
+            int id, [FromBody] VideoAulaAtualizacaoDTO dto)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _videoAulaService.AtualizarAsync(id, monitorId, dto))
+                return NotFound("Videoaula não encontrada ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Videoaula atualizada com sucesso." });
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Ocultar(int id)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _videoAulaService.OcultarAsync(id, monitorId))
+                return NotFound("Videoaula não encontrada ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Videoaula ocultada sem excluir o arquivo ou os dados." });
+        }
+
         // BUSCAR VIDEOAULA PELO ID
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)

@@ -3,6 +3,8 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { apiUrl as buildApiUrl } from '../../core/api.config';
+import { Avisos } from '../../core/avisos';
 
 @Component({
   selector: 'app-login-monitor',
@@ -15,21 +17,22 @@ export class LoginMonitor {
   email = '';
   senha = '';
 
-  private apiUrl = 'https://localhost:7158/api/Auth';
+  private apiUrl = buildApiUrl('/Auth');
 
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private avisos: Avisos
   ) {}
 
   entrar(): void {
-    if (!this.email || !this.senha) {
-      alert('Preencha seu e-mail e sua senha.');
+    if (!this.email.trim() || !this.senha) {
+      this.avisos.erro('Preencha seu e-mail e sua senha.');
       return;
     }
 
     this.http.post<any>(`${this.apiUrl}/login-monitor`, {
-      email: this.email,
+      email: this.email.trim(),
       senha: this.senha
     }).subscribe({
       next: (resposta) => {
@@ -42,7 +45,11 @@ export class LoginMonitor {
         this.router.navigate(['/painel-monitor']);
       },
       error: (erro) => {
-        alert(erro.error?.mensagem || 'E-mail ou senha inválidos.');
+        this.avisos.erro(
+          erro.error?.mensagem ||
+          (typeof erro.error === 'string' ? erro.error : '') ||
+          'E-mail ou senha inválidos.'
+        );
       }
     });
   }

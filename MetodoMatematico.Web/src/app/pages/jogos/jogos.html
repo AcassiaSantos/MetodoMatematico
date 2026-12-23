@@ -13,6 +13,37 @@
         </article>
       }
     </section>
+
+    <section class="secao" id="historico">
+      <h2>Meu histórico</h2>
+      @if (carregando()) {
+        <p class="aviso">Carregando histórico...</p>
+      } @else if (erroHistorico()) {
+        <p class="aviso erro">{{ erroHistorico() }}</p>
+        <button type="button" (click)="carregarHistorico()">Tentar novamente</button>
+      } @else if (historico().length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr><th>Jogo</th><th>Pontos</th><th>Acertos</th><th>Erros</th><th>Data</th></tr>
+            </thead>
+            <tbody>
+              @for (p of historico(); track p.id) {
+                <tr>
+                  <td>{{ p.nivel }}</td>
+                  <td><strong>{{ p.pontuacao }}</strong></td>
+                  <td>{{ p.acertos }}</td>
+                  <td>{{ p.erros }}</td>
+                  <td>{{ dataHora(p.dataPartida) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="aviso">Você ainda não concluiu nenhuma partida.</p>
+      }
+    </section>
   } @else {
     <section class="partida" aria-live="polite">
       <h2>{{ jogoAtual }}</h2>
@@ -32,10 +63,19 @@
         }
       } @else {
         <p class="conta">{{ pontos }} pontos</p>
-        <button type="button" (click)="comecar(jogoAtual)">Jogar de novo</button>
+        <p>{{ acertos }} acerto(s) e {{ 10 - acertos }} erro(s).</p>
+        @switch (registro()) {
+          @case ('salvando') { <p class="aviso">Salvando resultado...</p> }
+          @case ('salvo') { <p class="aviso">Resultado salvo no seu histórico.</p> }
+          @case ('falhou') {
+            <p class="aviso erro">{{ erroRegistro() }}</p>
+            <button type="button" (click)="registrar()">Salvar novamente</button>
+          }
+        }
+        <button type="button" [disabled]="registro() === 'salvando'" (click)="comecar(jogoAtual)">Jogar de novo</button>
       }
 
-      <button type="button" (click)="voltar()">Escolher outro jogo</button>
+      <button type="button" [disabled]="registro() === 'salvando'" (click)="voltar()">Escolher outro jogo</button>
     </section>
   }
 </main>

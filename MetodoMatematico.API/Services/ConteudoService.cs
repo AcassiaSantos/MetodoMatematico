@@ -19,7 +19,7 @@ namespace MetodoMatematico.API.Services
             ConteudoCadastroDTO dto)
         {
             var monitorExiste = await _context.Monitores
-                .AnyAsync(m => m.Id == dto.MonitorId);
+                .AnyAsync(m => m.Id == dto.MonitorId && m.Ativo);
 
             if (!monitorExiste)
                 return null;
@@ -71,6 +71,56 @@ namespace MetodoMatematico.API.Services
                     NomeMonitor = c.Monitor!.Nome
                 })
                 .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<object>> ListarDoMonitorAsync(int monitorId)
+        {
+            return await _context.Conteudos
+                .AsNoTracking()
+                .Where(c => c.MonitorId == monitorId)
+                .OrderByDescending(c => c.DataPublicacao)
+                .Select(c => (object)new
+                {
+                    c.Id,
+                    c.Titulo,
+                    c.Texto,
+                    c.Materia,
+                    c.Assunto,
+                    c.DataPublicacao,
+                    c.Publicado
+                })
+                .ToListAsync();
+        }
+
+        public async Task<bool> AtualizarAsync(
+            int id, int monitorId, ConteudoAtualizacaoDTO dto)
+        {
+            var conteudo = await _context.Conteudos
+                .FirstOrDefaultAsync(c => c.Id == id && c.MonitorId == monitorId);
+
+            if (conteudo == null)
+                return false;
+
+            conteudo.Titulo = dto.Titulo;
+            conteudo.Texto = dto.Texto;
+            conteudo.Materia = dto.Materia;
+            conteudo.Assunto = dto.Assunto;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> OcultarAsync(int id, int monitorId)
+        {
+            var conteudo = await _context.Conteudos
+                .FirstOrDefaultAsync(c => c.Id == id && c.MonitorId == monitorId);
+
+            if (conteudo == null)
+                return false;
+
+            conteudo.Publicado = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

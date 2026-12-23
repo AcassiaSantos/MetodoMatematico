@@ -37,7 +37,21 @@ namespace MetodoMatematico.API.Services
 
         public async Task<List<object>> ListarAsync()
         {
-            return await _context.Duvidas
+            return await ProjetarDuvidas(_context.Duvidas)
+                .ToListAsync();
+        }
+
+        public async Task<List<object>> ListarPorAlunoAsync(int alunoId)
+        {
+            return await ProjetarDuvidas(_context.Duvidas
+                    .Where(d => d.AlunoId == alunoId))
+                .ToListAsync();
+        }
+
+        private static IQueryable<object> ProjetarDuvidas(
+            IQueryable<Duvida> duvidas)
+        {
+            return duvidas
                 .AsNoTracking()
                 .OrderByDescending(d => d.DataEnvio)
                 .Select(d => (object)new
@@ -67,8 +81,7 @@ namespace MetodoMatematico.API.Services
                             r.Monitor.Nome
                         }
                     }).ToList()
-                })
-                .ToListAsync();
+                });
         }
 
         public async Task<RespostaDuvida?> ResponderAsync(

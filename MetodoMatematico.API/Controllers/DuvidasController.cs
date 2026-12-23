@@ -61,6 +61,19 @@ namespace MetodoMatematico.API.Controllers
             return Ok(duvidas);
         }
 
+        [Authorize(Roles = "Aluno")]
+        [HttpGet("minhas")]
+        public async Task<IActionResult> ListarMinhas()
+        {
+            var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(usuarioId, out var alunoId))
+                return Unauthorized();
+
+            var duvidas = await _duvidaService.ListarPorAlunoAsync(alunoId);
+            return Ok(duvidas);
+        }
+
         // RESPONDER DÚVIDA - SOMENTE MONITOR
         [Authorize(Roles = "Monitor")]
         [HttpPost("{id}/respostas")]

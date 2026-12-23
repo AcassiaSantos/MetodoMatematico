@@ -1,67 +1,60 @@
-
-import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { apiUrl } from '../../core/api.config';
+import { dataHora, mensagemErro } from '../../core/formato';
+
+interface Conteudo {
+  id: number;
+  titulo: string;
+  texto: string;
+  materia: string | null;
+  assunto: string | null;
+  dataPublicacao: string;
+  nomeMonitor: string;
+}
 
 @Component({
   selector: 'app-conteudos',
   standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './conteudos.html',
-  styleUrl: './conteudos.css'
+  styleUrls: ['./conteudos.css', '../comum.css']
 })
 export class Conteudos implements OnInit {
+  busca = signal('');
+  conteudos = signal<Conteudo[]>([]);
+  carregando = signal(true);
+  erro = signal('');
 
-  private apiUrl = 'https://localhost:7158/api/Conteudos';
+  filtrados = computed(() => {
+    const termo = this.busca().toLowerCase().trim();
 
-  busca = '';
-  conteudos: any[] = [];
-  carregando = false;
-  mensagemErro = '';
+    return this.conteudos().filter(c =>
+      [c.titulo, c.texto, c.materia, c.assunto, c.nomeMonitor]
+        .some(campo => campo?.toLowerCase().includes(termo))
+    );
+  });
 
-  assuntos = [
-    'Números e operações',
-    'Frações',
-    'Equações',
-    'Geometria',
-    'Porcentagem',
-    'Matemática financeira'
-  ];
+  dataHora = dataHora;
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   ngOnInit(): void {
-    this.carregarConteudos();
+    this.carregar();
   }
 
-  carregarConteudos(): void {
-    this.carregando = true;
-    this.mensagemErro = '';
-
-    this.http.get<any[]>(this.apiUrl).subscribe({
-      next: (resposta) => {
-        this.conteudos = resposta || [];
-        this.carregando = false;
-      },
-      error: (erro) => {
-        console.error('Erro ao carregar conteúdos:', erro);
-        this.mensagemErro =
-          'Não foi possível carregar os conteúdos. Verifique se a API está funcionando.';
-        this.carregando = false;
-      }
-    });
-  }
-
-  get conteudosFiltrados(): any[] {
-    if (!this.busca.trim()) {
-      return this.conteudos;
+  async carregar(): Promise<void> {
+    this.carregando.set(true);
+    this.erro.set('');
+    try {
+      this.conteudos.set(await firstValueFrom(this.http.get<Conteudo[]>(apiUrl('/Conteudos'))));
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro, 'Não foi possível carregar os conteúdos.'));
+    } finally {
+      this.carregando.set(false);
     }
-
-    const termo = this.busca.toLowerCase().trim();
-
-    return this.conteudos.filter(conteudo =>
-      JSON.stringify(conteudo).toLowerCase().includes(termo)
-    );
   }
 }

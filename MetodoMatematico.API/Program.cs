@@ -2,15 +2,37 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MetodoMatematico.API.Data;
+using MetodoMatematico.API.Filters;
 using MetodoMatematico.API.Models;
 using MetodoMatematico.API.Repositories;
 using MetodoMatematico.API.Services;
 using System.Security.Claims;
 using System.Text;
+
+// PASTA DE ARQUIVOS ESTÁTICOS E VÍDEOS
+// Precisa existir antes do CreateBuilder: sem wwwroot, o ASP.NET Core desativa
+// os arquivos estáticos até o próximo reinício (ou falha ao iniciar, se a pasta
+// existia no último build). O caminho segue as mesmas configurações do host.
+var configuracaoHost = new ConfigurationBuilder()
+    .AddEnvironmentVariables("DOTNET_")
+    .AddEnvironmentVariables("ASPNETCORE_")
+    .AddCommandLine(args)
+    .Build();
+
+var pastaAplicacao = Path.GetFullPath(
+    configuracaoHost[WebHostDefaults.ContentRootKey] ?? Directory.GetCurrentDirectory(),
+    AppContext.BaseDirectory);
+
+var pastaWebRoot = Path.Combine(
+    pastaAplicacao,
+    configuracaoHost[WebHostDefaults.WebRootKey] ?? "wwwroot");
+
+Directory.CreateDirectory(Path.Combine(pastaWebRoot, "videos"));
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,8 +40,14 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Connection string não configurada. Use User Secrets ou variáveis de ambiente.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySQL(connectionString!));
+    options.UseMySQL(connectionString));
 
 // PERMITIR ENVIO DE VÍDEOS
 builder.Services.Configure<FormOptions>(options =>
@@ -32,7 +60,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Angular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(
+                "http://localhost:4200",
+                "http://127.0.0.1:4200",
+                "http://localhost:3000")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -57,6 +88,12 @@ var jwtKey = builder.Configuration["Jwt:Key"]
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException(
+        "Jwt:Issuer e Jwt:Audience precisam estar configurados.");
+}
 
 builder.Services.AddAuthentication(
     JwtBearerDefaults.AuthenticationScheme)
@@ -130,8 +167,29 @@ builder.Services.AddAuthentication(
 // AUTORIZAÇÃO
 builder.Services.AddAuthorization();
 
-// CONTROLLERS
-builder.Services.AddControllers();
+// RESPOSTAS DE ERRO E CONTROLLERS
+builder.Services.AddScoped<ApiErrorResponseFilter>();
+builder.Services.AddControllers(options =>
+    options.Filters.AddService<ApiErrorResponseFilter>())
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var erros = context.ModelState
+                .Where(entry => entry.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Value!.Errors
+                        .Select(error => error.ErrorMessage));
+
+            return new BadRequestObjectResult(new
+            {
+                sucesso = false,
+                mensagem = "Os dados enviados são inválidos.",
+                erros
+            });
+        };
+    });
 
 // OPENAPI
 builder.Services.AddOpenApi();
@@ -175,15 +233,17 @@ if (!string.IsNullOrWhiteSpace(adminEmail) &&
     var context = scope.ServiceProvider
         .GetRequiredService<AppDbContext>();
 
+    var emailNormalizado = adminEmail.Trim();
     var administradorExistente = await context.Administradores
-        .FirstOrDefaultAsync(a => a.Email == adminEmail);
+        .FirstOrDefaultAsync(a =>
+            a.Email.Trim().ToUpper() == emailNormalizado.ToUpper());
 
     if (administradorExistente == null)
     {
         var administrador = new Administrador
         {
             Nome = adminNome,
-            Email = adminEmail,
+            Email = emailNormalizado,
             Ativo = true,
             DataCriacao = DateTime.UtcNow
         };

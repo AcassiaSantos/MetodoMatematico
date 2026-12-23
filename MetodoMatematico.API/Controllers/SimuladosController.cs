@@ -81,6 +81,56 @@ namespace MetodoMatematico.API.Controllers
             return Ok(simulado);
         }
 
+        [Authorize(Roles = "Monitor")]
+        [HttpGet("meus")]
+        public async Task<IActionResult> ListarMeus()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            return Ok(await _simuladoService.ListarDoMonitorAsync(monitorId));
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Atualizar(
+            int id, [FromBody] SimuladoAtualizacaoDTO dto)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _simuladoService.AtualizarAsync(id, monitorId, dto))
+                return NotFound("Simulado não encontrado ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Simulado atualizado com sucesso." });
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Ocultar(int id)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _simuladoService.OcultarAsync(id, monitorId))
+                return NotFound("Simulado não encontrado ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Simulado ocultado sem excluir os dados ou resultados." });
+        }
+
+        [Authorize(Roles = "Aluno")]
+        [HttpGet("historico")]
+        public async Task<IActionResult> Historico()
+        {
+            var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(usuarioId, out var alunoId))
+                return Unauthorized();
+
+            var historico = await _simuladoService.HistoricoPorAlunoAsync(alunoId);
+            return Ok(historico);
+        }
+
         // ADICIONAR QUESTÃO - SOMENTE O MONITOR DONO DO SIMULADO
         [Authorize(Roles = "Monitor")]
         [HttpPost("questoes")]

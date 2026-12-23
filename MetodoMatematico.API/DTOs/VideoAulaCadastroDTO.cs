@@ -8,8 +8,11 @@ namespace MetodoMatematico.API.DTOs
         [MaxLength(150)]
         public string Titulo { get; set; } = string.Empty;
 
-        [Required]
+        // Informe um arquivo ou um link, nunca os dois.
         public IFormFile? ArquivoVideo { get; set; }
+
+        [MaxLength(500)]
+        public string? UrlVideo { get; set; }
 
         [MaxLength(100)]
         public string? Materia { get; set; }

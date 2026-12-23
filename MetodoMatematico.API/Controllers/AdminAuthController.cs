@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MetodoMatematico.API.Data;
 using MetodoMatematico.API.DTOs;
 using MetodoMatematico.API.Models;
@@ -26,15 +27,18 @@ namespace MetodoMatematico.API.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login(LoginDTO dto)
+        public async Task<IActionResult> Login(LoginDTO dto)
         {
-            var administrador = _context.Administradores
-                .FirstOrDefault(a => a.Email == dto.Email);
+            var email = dto.Email.Trim();
+            var administrador = await _context.Administradores
+                .FirstOrDefaultAsync(a =>
+                    a.Email.Trim().ToUpper() == email.ToUpper());
 
             if (administrador == null || !administrador.Ativo)
             {
                 return Unauthorized(new
                 {
+                    sucesso = false,
                     mensagem = "Administrador não encontrado ou inativo."
                 });
             }
@@ -49,6 +53,7 @@ namespace MetodoMatematico.API.Controllers
             {
                 return Unauthorized(new
                 {
+                    sucesso = false,
                     mensagem = "E-mail ou senha incorretos."
                 });
             }

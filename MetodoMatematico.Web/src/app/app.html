@@ -12,7 +12,7 @@
     <a href="#acesso">Acesso</a>
   </nav>
 
-  <a class="button button-outline" routerLink="/login-aluno">
+  <a class="button button-outline" routerLink="/entrar">
     Entrar
   </a>
 </header>
@@ -34,7 +34,7 @@
       </p>
 
       <div class="hero-actions">
-        <a class="button button-primary" routerLink="/login-aluno">
+        <a class="button button-primary" routerLink="/entrar">
           Começar a aprender
         </a>
 
@@ -135,21 +135,21 @@
   <section class="access" id="acesso">
     <span class="eyebrow">FAÇA PARTE</span>
 
-    <h2>Escolha como deseja acessar a plataforma.</h2>
+    <h2>Um único acesso para toda a plataforma.</h2>
 
     <p>Entre na sua conta ou faça seu cadastro para começar.</p>
 
     <div class="access-actions">
-      <a class="button button-primary" routerLink="/login-aluno">
-        Sou aluno
+      <a class="button button-primary" routerLink="/entrar">
+        Entrar
       </a>
 
-      <a class="button button-outline" routerLink="/login-monitor">
-        Sou monitor
+      <a class="button button-outline" routerLink="/cadastro-aluno">
+        Cadastrar-se
       </a>
     </div>
 
-    <small>O acesso administrativo é restrito.</small>
+    <small>Alunos, monitores e administradores usam o mesmo acesso.</small>
   </section>
 </main>
 
@@ -166,3 +166,4 @@
 }
 
 <router-outlet></router-outlet>
+<app-avisos />

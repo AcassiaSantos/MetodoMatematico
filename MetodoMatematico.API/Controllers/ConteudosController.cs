@@ -59,6 +59,43 @@ namespace MetodoMatematico.API.Controllers
             return Ok(conteudos);
         }
 
+        [Authorize(Roles = "Monitor")]
+        [HttpGet("minhas")]
+        public async Task<IActionResult> ListarMinhas()
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            return Ok(await _conteudoService.ListarDoMonitorAsync(monitorId));
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Atualizar(
+            int id, [FromBody] ConteudoAtualizacaoDTO dto)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _conteudoService.AtualizarAsync(id, monitorId, dto))
+                return NotFound("Conteúdo não encontrado ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Conteúdo atualizado com sucesso." });
+        }
+
+        [Authorize(Roles = "Monitor")]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Ocultar(int id)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var monitorId))
+                return Unauthorized();
+
+            if (!await _conteudoService.OcultarAsync(id, monitorId))
+                return NotFound("Conteúdo não encontrado ou não pertence a este monitor.");
+
+            return Ok(new { mensagem = "Conteúdo ocultado sem excluir os dados." });
+        }
+
         // BUSCAR CONTEÚDO PELO ID
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterPorId(int id)

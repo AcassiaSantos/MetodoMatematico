@@ -1,22 +1,28 @@
-
 <main class="pagina">
   <a routerLink="/painel-monitor">← Voltar ao painel</a>
-  <h1>Publicar conteúdo escrito</h1>
+  <h1>{{ editando() ? 'Editar conteúdo escrito' : 'Publicar conteúdo escrito' }}</h1>
   <p>Compartilhe conhecimento com os alunos.</p>
 
-  <form (ngSubmit)="publicar()">
-    <label>Título</label>
-    <input name="titulo" [(ngModel)]="titulo" required>
+  <form (ngSubmit)="salvar()">
+    <label for="titulo">Título</label>
+    <input id="titulo" name="titulo" [(ngModel)]="titulo" maxlength="150" required>
 
-    <label>Disciplina</label>
-    <input name="disciplina" [(ngModel)]="disciplina" placeholder="Ex.: Matemática" required>
+    <label for="disciplina">Disciplina</label>
+    <input id="disciplina" name="disciplina" [(ngModel)]="disciplina" maxlength="100" placeholder="Ex.: Matemática" required>
 
-    <label>Descrição</label>
-    <input name="descricao" [(ngModel)]="descricao">
+    <label for="assunto">Assunto (opcional)</label>
+    <input id="assunto" name="assunto" [(ngModel)]="assunto" maxlength="100" placeholder="Ex.: Frações">
 
-    <label>Conteúdo</label>
-    <textarea name="conteudo" [(ngModel)]="conteudo" required></textarea>
+    <label for="conteudo">Conteúdo</label>
+    <textarea id="conteudo" name="conteudo" [(ngModel)]="conteudo" required></textarea>
 
-    <button type="submit">Publicar conteúdo</button>
+    <button type="submit" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando...' : editando() ? 'Salvar alterações' : 'Publicar conteúdo' }}
+    </button>
+    @if (editando()) {
+      <button type="button" class="secundario" [disabled]="salvando()" (click)="limpar()">Cancelar edição</button>
+    }
   </form>
+
+  <app-minhas-publicacoes recurso="/Conteudos" titulo="Meus conteúdos" (editar)="editar($event)" />
 </main>

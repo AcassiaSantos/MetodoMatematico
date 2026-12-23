@@ -5,11 +5,12 @@ import {
   RouterOutlet,
   NavigationEnd
 } from '@angular/router';
+import { AvisosComponent } from './core/avisos.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, AvisosComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

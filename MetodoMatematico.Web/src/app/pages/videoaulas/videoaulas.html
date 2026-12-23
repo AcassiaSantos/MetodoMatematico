@@ -4,10 +4,28 @@
   <header>
     <span class="eyebrow">VIDEOAULAS</span>
     <h1>Aprenda com explicações em vídeo</h1>
-    <p>As videoaulas publicadas pelos monitores vão aparecer aqui.</p>
+    <p>Assista às videoaulas publicadas pelos monitores.</p>
   </header>
 
   <section class="lista">
-    <p>Nenhuma videoaula disponível por enquanto.</p>
+    @if (carregando()) {
+      <p>Carregando videoaulas...</p>
+    } @else if (erro()) {
+      <p>{{ erro() }} <button type="button" (click)="carregar()">Tentar novamente</button></p>
+    } @else {
+      @for (aula of aulas(); track aula.id) {
+        <article>
+          <app-player-video [url]="aula.urlVideo" [titulo]="aula.titulo" />
+          <h2>{{ aula.titulo }}</h2>
+          <span class="detalhe">
+            {{ aula.materia || 'Matemática' }}
+            @if (aula.assunto) { · {{ aula.assunto }} }
+            <br>Por {{ aula.nomeMonitor }} em {{ dataHora(aula.dataPublicacao) }}
+          </span>
+        </article>
+      } @empty {
+        <p>Nenhuma videoaula disponível por enquanto.</p>
+      }
+    }
   </section>
 </div>

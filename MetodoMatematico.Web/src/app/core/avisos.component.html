@@ -1,0 +1,28 @@
+<div class="mensagens" aria-live="polite">
+  @for (m of avisos.mensagens(); track m.id) {
+    <div class="mensagem" [class.erro]="m.tipo === 'erro'" [attr.role]="m.tipo === 'erro' ? 'alert' : 'status'">
+      <span class="icone">{{ m.tipo === 'erro' ? '!' : '✓' }}</span>
+      <p>{{ m.texto }}</p>
+      <button type="button" aria-label="Fechar aviso" (click)="avisos.fechar(m.id)">×</button>
+    </div>
+  }
+</div>
+
+<dialog #modal aria-labelledby="modal-titulo" (cancel)="cancelar($event)">
+  @if (avisos.dialogo(); as d) {
+    <form (submit)="confirmar($event, campo?.value ?? '')">
+      <h2 id="modal-titulo">{{ d.titulo }}</h2>
+      <p>{{ d.texto }}</p>
+
+      @if (d.campo) {
+        <label for="modal-campo">{{ d.campo }}</label>
+      }
+      <textarea #campo id="modal-campo" maxlength="500" [hidden]="!d.campo" [required]="!!d.campo"></textarea>
+
+      <div class="botoes">
+        <button type="button" class="cancelar" (click)="avisos.responder(null)">Cancelar</button>
+        <button type="submit" class="confirmar" [class.perigo]="d.perigo">{{ d.acao }}</button>
+      </div>
+    </form>
+  }
+</dialog>
